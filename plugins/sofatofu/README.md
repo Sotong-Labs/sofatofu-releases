@@ -2,7 +2,7 @@
 
 **You had the call. Your agent can log it.**
 
-Sofatofu is a CRM built for agents. Ask yours to find a contact, log a call, update a deal, or review your pipeline. It can also add and delete records, manage members, and change workspace settings.
+Sofatofu is the CRM built for your AI agent. Ask it to find a contact, log a call, update a deal, or review your pipeline. It can also add and delete records, manage members, and change workspace settings.
 
 Before each change, your agent reads the current data and gives a reason. You can see what changed and why, and undo most changes.
 

@@ -7,9 +7,9 @@ This page explains how to call Sofatofu operations through the `sofatofu` CLI. T
 The input keys of an operation become arguments:
 
 - **`id` and `ids`** go after the verb, separated by spaces. They are not flags.
-- **Every other key** is a flag with the key name in kebab case: `read_id` is `--read-id`, `record_ids` is `--record-ids`, and `order_by` is `--order-by`.
+- **Every other key** is a flag with the key name in kebab case: `read_id` is `--read-id` and `record_ids` is `--record-ids`.
 - **Text and numbers** follow the flag, such as `--type company` or `--limit 200`. Quote text that contains spaces.
-- **`true`** is the flag alone, such as `--count`. Leave a flag out for `false`.
+- **`true`** is the flag alone, such as `--force`. Leave a flag out for `false`.
 - **A list of IDs**, such as `record_ids`, repeats the flag once for each item.
 - **Objects and lists of objects**, such as `filter` and `records`, use JSON. Enclose inline JSON in single quotes, use `@<path>` to read a file, or use `@-` to read from stdin. If the JSON contains a single quote, or if you use PowerShell, use a file or stdin instead. Files are useful for data from scripts, such as import batches.
 - Pass `read_id` as `--read-id="<read_id>"`. Use the equals sign so an ID that starts with `-` isn't parsed as a flag.

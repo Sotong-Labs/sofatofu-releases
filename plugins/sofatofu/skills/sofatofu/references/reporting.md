@@ -2,7 +2,7 @@
 
 Use this guide for summaries, comparisons, trends and charts. Follow [Talking to the user](../SKILL.md#talking-to-the-user) for tone and general reporting rules.
 
-Retrieve data with the operations in [Records](records.md) and [Filters and pipeline queries](filters.md), then calculate and present the answer. Sofatofu returns records and counts; don't assume it provides grouped statistics or charts.
+Retrieve data with the operations in [Records](records.md) and [Filters and pipeline queries](filters.md), then calculate and present the answer. Sofatofu returns records, the number of matches, and the counts, sums, and averages of number and currency fields over a search. Don't assume it provides grouped statistics or charts.
 
 ## Choose the presentation
 
@@ -20,7 +20,7 @@ Lead with the finding, not a dump of the records. Use the simplest format that a
 
 Use a chart when it shows a comparison or trend more clearly than a table. Use the same figures in the chart and the text.
 
-- **Use Sofatofu's colours unless the user asks for others.** Lilac `#EEEBFF` for the background, Cream `#FFFDF8` for the chart area, Ink `#2D2C4E` for titles and labels, Muted `#595A78` for supporting text, and Coral `#FF806B` for the main series. Add Purple `#372986` and Mint `#BEE8D6` for more series. Don't rely on colour alone: label each series.
+- **Use Sofatofu's colours unless the user asks for others.** Lilac `#EEEBFF` for the background, Cream `#FFFDF8` for the chart area, Ink `#2D2C4E` for titles and labels, Slate `#595A78` for supporting text, and Coral `#FF806B` for the main series. Add Purple `#372986` and Mint `#BEE8D6` for more series. Don't rely on colour alone: label each series.
 - **Label everything.** Give the chart a title, label the axes, periods and units, and show the value on each bar or point when space allows. Say in the chart when the data is partial or illustrative.
 - **Check the result.** If you can view the chart, look at it before presenting it. Fix cropped, overlapping or unreadable labels.
 - **Share the chart.** Save it with a descriptive filename, such as `open-deals-by-stage.svg`. Attach the file or give the user its full path. Display it if the interface supports images. If you cannot create the chart or the user cannot open the file, explain why and use a table.
@@ -31,7 +31,7 @@ Keep reports short. Include enough detail to inspect the finding, not every avai
 
 ## Calculate from retrieved data
 
-Every figure must be exact and come from the records and counts you retrieved. Use returned counts directly. Use calculation tools for totals, averages, percentages, and other derived figures. Do not rely on memory or mental arithmetic, estimate results, or fill in missing values.
+Every figure must be exact and come from the records, counts, and aggregates you retrieved. Use returned counts and aggregates directly. Use calculation tools for totals, averages, percentages, and other derived figures. Do not rely on memory or mental arithmetic, estimate results, or fill in missing values.
 
 - **Keep figures traceable.** Use only results from operations that succeeded, and work from the full results, not values that you copied by hand. Keep the query scope, the method and the record IDs behind each figure, so you can show where it came from.
 - **Handle money precisely.** Deal values arrive as numbers. Round only for presentation. Read the workspace currency with `workspace get`; custom currency fields have their own currency. Don't add amounts in different currencies without an explicit conversion basis.
@@ -45,13 +45,20 @@ Report only figures you can verify. If you cannot answer the question, give the 
 
 State the workspace or relevant filters, time period, units and currency. For time-based reports, name the date field used and the timezone where it affects the boundaries. Deals expected to close in a month are not the same set as deals actually won in that month.
 
-Use metric definitions from the request or established workspace context. If an unresolved definition would materially change the answer, ask. Don't silently invent which custom stages count as open, won or lost.
+Use the metric definitions in the request or already used in the workspace. Ask if an unclear definition would materially change the answer. Use each stage's `outcome` from `workspace get`, not its name, to determine whether a deal is open, won or lost. Win rate is the number of won deals divided by the total number of won and lost deals. Won revenue is the sum of `value` for won deals.
+
+For records at the top or bottom of a field, set `sort` and choose a `limit` of at most 200. This ranked subset needs only the first page. For example, to get the five largest deals:
+
+```text
+record search {"type":"deal","sort":[{"field":"value","direction":"desc"}],"limit":5}
+```
 
 Calculate over the full matching set, not just the first page:
 
 - Check `total` and follow `next.cursor` while more results remain. `items.length` counts only the returned page.
-- If only a count is needed, use `record search` with `count` set to `true`. Counts don't provide the values needed for sums or averages.
-- If the number of items collected differs from the last page's `total`, search again or report the difference.
+- If only a count is needed, use `record search` with `limit` set to `0`.
+- For a sum or an average, set `aggregate` on the search, with `limit` set to `0` if you don't need the records. `aggregates` covers every match. For a total by stage or owner, run one search for each group. Add the field to `count` to report how many matches have a value: an average covers only those.
+- For a full-set report, count the distinct record IDs across all pages and compare that count with the last page's `total`. If an ID repeats or the counts differ, read again or report the result as partial. See [Find records](records.md#find-records) for the paging limits.
 - If you can't retrieve the complete set, label the analysis as partial and state what is missing. Don't extrapolate a partial sum, average or rate to the whole dataset.
 
 ## Respect what the data can establish

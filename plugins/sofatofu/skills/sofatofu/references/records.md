@@ -2,11 +2,9 @@
 
 Records are the CRM's companies, people, deals and activities. Every record operation takes a `type` of `company`, `person`, `deal` or `activity`.
 
-For `record get` and `record delete`, provide one or more record IDs in `ids`.
+For `record get` and `record delete`, provide one or more record IDs in `ids`. For `record create` and `record update`, provide a list of objects in `records`.
 
-For `record create` and `record update`, provide a list of objects in `records`.
-
-Use `company` and `deal` to link related records, such as a deal and its company. An activity can also link to people through its `people` list.
+Use `company` and `deal` to link related records, such as a deal and its company. Deals and activities can link to people through `people`.
 
 ## Find records
 
@@ -14,17 +12,29 @@ Use `company` and `deal` to link related records, such as a deal and its company
 record search {"type":"person","filter":{"company":"k7m2p9qx4dz1"},"limit":200}
 ```
 
-By default, `items` lists the matches newest first by `created_at`. For the filter syntax, see [Filters and pipeline queries](filters.md). To read the next page, repeat the same search with `cursor` set to `next.cursor`. A write based on a search needs every target on one page, so set `limit` to 200 when you search before a write.
+By default, `items` lists the matches newest first by `created_at`. For the filter syntax, see [Filters and pipeline queries](filters.md). A write based on a search needs every target on one page, so set `limit` to 200 when you search before a write. To get just the number of matches, set `limit` to `0`. The response has `total` and no `items`.
 
-To get just the number of matches, set `count` to `true`. Counts have no limit.
-
-An activity is one entry in a record's history. To read a record's history with the most recent event first, search activities filtered by that record, and order them by `occurred_at`, which only activities accept:
+To sort another way, set `sort` to a list of 1 to 3 objects. Each object has a `field` and a `direction` of `asc` or `desc`. Name each field once. Each later field orders the records whose earlier values are equal:
 
 ```text
-record search {"type":"activity","filter":{"deal":"k7m2p9qx4dz1","occurred_at":{"gte":"2026-09-01T00:00:00Z","lte":"2026-09-30T23:59:59Z"}},"order_by":"occurred_at","limit":200}
+record search {"type":"deal","sort":[{"field":"stage","direction":"asc"},{"field":"value","direction":"desc"}],"limit":200}
 ```
 
-If a record has more than 200 activities, narrow the `occurred_at` range. A write that changes `occurred_at` during this walk can make an activity missing or repeated.
+Every type sorts by `created_at`. A company also sorts by `name` and `domain`. A person sorts by `name`, `company`, `email`, `phone`, and `job_title`. A deal sorts by `name`, `company`, `stage`, `value`, `owner`, and `expected_close_date`. An activity sorts by `occurred_at`, `kind`, `company`, `deal`, and `subject`. Active custom fields of type text, number, currency, date, or select also sort, named `fields.<Name>`. Other fields do not sort, including `source_id`, `updated_at`, `last_activity`, long text, checkbox, multi-select, and lists such as `people`. Stages and select options follow their configured order, and `kind` follows `call`, `meeting`, `email`, `note`. Descending order reverses these orders. Linked records sort by name, and `owner` by name, or by email when the name is empty. Text ignores case. Empty values come last in both directions. Ties go by `created_at` newest first, then `id`. To read the next page, keep the same search and pass `next.cursor` as `cursor`. Keep the same sort fields, directions, and order. To change the order, omit `cursor` and start again. If you omit `sort`, or if `sort` is one field in `desc` direction (`created_at`, or `occurred_at` for activities), adding records does not make later pages skip or repeat records. With any other sort, a record added, removed, or changed between page reads can shift the results. The pages can then miss or repeat records, including records that did not change. Each page is correct for its own `as_of`.
+
+To calculate counts, sums, and averages across all matching records, set `aggregate`. Use `value` for deal values and `fields.<Name>` for active custom number or currency fields. Set `limit` to `0` if you do not need the records:
+
+```text
+record search {"type":"deal","filter":{"stage":"in_progress"},"limit":0,"aggregate":{"count":["value"],"sum":["value"],"avg":["fields.Employees"]}}
+```
+
+`aggregates` holds `count`, `sum`, and `avg` keyed by field, such as `{"count":{"value":12},"sum":{"value":240500},"avg":{"fields.Employees":392}}`. A count gives the number of matching records with a value for that field, so `total` minus the count is the number with no value. Each sum or average ignores records with no value for that field. If no matching record has a value, the sum or average is `null` and the count is `0`. This includes searches with no matches. Amounts are numbers in the field's currency, as in `items`.
+
+An activity is one entry in a record's history. To read the most recent event first, filter activities by that record and sort by `occurred_at` with `direction` set to `desc`. If a record has more than 200 activities, narrow the `occurred_at` range. If a write changes `occurred_at` between page reads, the results can skip or repeat an activity.
+
+```text
+record search {"type":"activity","filter":{"deal":"k7m2p9qx4dz1","occurred_at":{"gte":"2026-09-01T00:00:00Z","lte":"2026-09-30T23:59:59Z"}},"sort":[{"field":"occurred_at","direction":"desc"}],"limit":200}
+```
 
 ## Read records by ID
 
@@ -36,7 +46,7 @@ The records come back under `records` in the order you gave the IDs, with a sing
 
 If an ID doesn't exist, the read fails with `not_found`. To restore a deleted record, see [Reverse a change](changes.md#reverse-a-change).
 
-Each record includes its `id`, its built-in fields, its custom `fields`, `created_at` and `updated_at`. It also includes `change_id` while that change is still in history. Values that were never set are left out, while `false`, `0` and empty strings are present. Archived custom fields never appear. Deals show `value` as a number and `stage` as a name.
+Each record includes its `id`, its built-in fields, its custom `fields`, `created_at` and `updated_at`. It also includes `change_id` while that change is still in history. Values that were never set are left out, while `false`, `0` and empty strings are present. A checkbox is always present, as `true` or `false`. Archived custom fields never appear. Deals show `value` as a number and `stage` as a name.
 
 ## Create records
 
@@ -69,14 +79,14 @@ For custom fields, include the names and values you want to change in `fields`. 
 
 You can clear these built-in fields with `null`:
 
-| Type       | Fields you can clear                                        |
-| ---------- | ----------------------------------------------------------- |
-| `company`  | `domain`, `source_id`                                       |
-| `person`   | `email`, `company`, `phone`, `job_title`, `source_id`       |
-| `deal`     | `value`, `owner`, `expected_close_date`, `source_id`        |
-| `activity` | `people`, `company`, `deal`, `subject`, `body`, `source_id` |
+| Type       | Fields you can clear                                                      |
+| ---------- | ------------------------------------------------------------------------- |
+| `company`  | `domain`, `source_id`                                                     |
+| `person`   | `email`, `company`, `phone`, `job_title`, `source_id`                     |
+| `deal`     | `company`, `people`, `value`, `owner`, `expected_close_date`, `source_id` |
+| `activity` | `people`, `company`, `deal`, `subject`, `body`, `source_id`               |
 
-An activity must keep at least one link: a person in `people`, a `company`, or a `deal`.
+A deal must keep at least one link: a person in `people` or a `company`. An activity must keep at least one link: a person in `people`, a `company`, or a `deal`.
 
 Updates follow the same [strict key](#fields-and-matching) and [loose match](#fields-and-matching) rules as [creates](#create-records). In a `duplicate` entry, `existing_id` can name another record in the same update.
 
@@ -89,11 +99,9 @@ record delete {"type":"person","ids":["b3n8r2wq7yt5","c4d8e2f6g0h3"],"reason":"R
 
 Choose the IDs that fit the request's deletion criteria. When the criteria identify the targets, don't ask for approval of each ID.
 
-Deleting removes records from search and direct reads. Change history keeps a copy for 30 days, so you can [reverse the deletion](changes.md#reverse-a-change) to restore them. Once Sofatofu removes the change, you can no longer reverse that deletion. Report the number of deleted records and the `change_id`.
+Deleting removes records from search and direct reads. Change history keeps a copy for 90 days, so you can [reverse the deletion](changes.md#reverse-a-change) to restore them. Once Sofatofu removes the change, you can no longer reverse that deletion. Report the number of deleted records and the `change_id`.
 
-A `linked` error means active records still link to records you want to delete. Each `errors` entry describes one blocked record. `items` holds its position in `ids`, `count` gives the number of linking records, and `records` lists them. The response lists at most 20 linking records in entry order. Later lists may be empty.
-
-Change those links only when the user's request covers it. Ask for approval of changes outside the request, and only those.
+A `linked` error means active records still link to records you want to delete. Each `errors` entry describes one blocked record. `items` holds its position in `ids`, `count` gives the number of linking records, and `records` lists them. The response lists at most 20 linking records in entry order. Later lists may be empty. Change those links only when the user's request covers it. Ask for approval of changes outside the request, and only those.
 
 ## Log an activity
 
@@ -110,18 +118,18 @@ If you don't know whether a create worked, search again before retrying. If you 
 
 ## Fields and matching
 
-Each strict-key field must have a unique value among records of the same type in a workspace. Sofatofu checks each field separately. Unset fields do not count as strict keys. A loose match is another record of the same type with equal values in every loose-match field. Names compare without case, extra spaces, and punctuation. An empty loose-match field prevents a loose match, except for an activity's `people`, `company` and `deal` fields. For these fields, an empty value matches another empty value. Two activities have equal `people` when they list the same people, in any order. A create, or an update that changes a loose-match field, gets `possible_duplicate` unless `force` is `true`. A change of only case, spaces, or punctuation does not count. `force` never skips a strict key. Other fields can repeat.
+Each strict-key field must have a unique value among records of the same type in a workspace. Sofatofu checks each field separately. Unset fields do not count as strict keys. A loose match is another record of the same type that meets the criteria in the Loose match column below. Names compare without case, extra spaces, and punctuation. Empty values count as equal only in activity link fields. Two activities have equal `people` when they list the same people in any order. A create, or an update that changes a loose-match field, gets `possible_duplicate` unless `force` is `true`. A change of only case, spaces, or punctuation does not count. `force` never skips a strict key. Other fields can repeat.
 
-| Type       | Required on create                                                                               | Also accepts                                                                     | Strict keys (each unique)                                                                   | Loose match                                           |
-| ---------- | ------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- | ----------------------------------------------------- |
-| `company`  | `name`                                                                                           | `domain`, `source_id`                                                            | `domain`, without one [leading `www.`](#edge-cases-and-formatting-details), and `source_id` | `name`                                                |
-| `person`   | `name`                                                                                           | `email`, `company`, `phone`, `job_title`, `source_id`                            | `email` and `source_id`                                                                     | `name` and `company`                                  |
-| `deal`     | `name`, `company`                                                                                | `stage`, `value`, `owner`, `expected_close_date`, `source_id`                    | `source_id`                                                                                 | `name` and `company`                                  |
-| `activity` | `kind`, `occurred_at`, and at least one link (a person ID in `people`, a `company`, or a `deal`) | `subject`, `body`, `source_id`, and more than one of `people`, `company`, `deal` | `source_id`                                                                                 | `kind`, `occurred_at`, `people`, `company` and `deal` |
+| Type       | Required on create                                                                               | Also accepts                                                                     | Strict keys (each unique)                                                                   | Loose match                                                       |
+| ---------- | ------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
+| `company`  | `name`                                                                                           | `domain`, `source_id`                                                            | `domain`, without one [leading `www.`](#edge-cases-and-formatting-details), and `source_id` | `name`                                                            |
+| `person`   | `name`                                                                                           | `email`, `company`, `phone`, `job_title`, `source_id`                            | `email` and `source_id`                                                                     | `name` and `company`                                              |
+| `deal`     | `name`, and at least one link (a `company` or a person ID in `people`)                           | `stage`, `value`, `owner`, `expected_close_date`, `source_id`, and both links    | `source_id`                                                                                 | `name` and `company`, or `name` and one shared person in `people` |
+| `activity` | `kind`, `occurred_at`, and at least one link (a person ID in `people`, a `company`, or a `deal`) | `subject`, `body`, `source_id`, and more than one of `people`, `company`, `deal` | `source_id`                                                                                 | `kind`, `occurred_at`, `people`, `company` and `deal`             |
 
-Every type also accepts `fields`, a JSON object whose keys are active field names from `workspace get`. A select field takes an option name. A multi-select field takes a list of option names, each name once, and the list replaces the stored list. An empty list or `null` clears it. A write can't add an archived option to a record. A record keeps the archived options that it holds, and a multi-select write can keep them in the list. How to fill them in:
+Every type also accepts `fields`, a JSON object whose keys are active field names from `workspace get`. A checkbox takes `true` or `false`. `null`, or leaving the checkbox out of a create, stores `false`. A select field takes an option name. A multi-select field takes a list of option names, each name once, and the list replaces the stored list. An empty list or `null` clears it. A write can't add an archived option to a record. A record keeps the archived options that it holds, and a multi-select write can keep them in the list. How to fill them in:
 
-- **Links.** Pass record IDs to `company` and `deal`. Set `people` to a list of up to 50 person IDs, such as the IDs of meeting attendees. This replaces the activity's entire people list. Use `[]` or `null` to clear it. Pass a member `id` from `member list` to `owner`. A deal keeps its owner after that member leaves the workspace.
+- **Links.** Pass record IDs to `company` and `deal`. Set `people` to a list of up to 50 person IDs, such as the IDs of meeting attendees or the contacts of a deal. This replaces the record's entire people list. Use `[]` or `null` to clear it. Pass a member `id` from `member list` to `owner`. A deal keeps its owner after that member leaves the workspace.
 - **Stage.** Pass an active stage name from `workspace get`. A new deal without a `stage` gets the first active stage.
 - **Value.** Pass a JSON number of 0 or more, such as `1200.5`. Unrealistically large values lose exactness. Value filters take the same format. Set the workspace currency before you write a deal value.
 - **Dates.** Use `YYYY-MM-DD` for `expected_close_date`. Use an ISO 8601 date-time such as `2026-09-22T10:00:00Z` for `occurred_at`, ending in `Z` or an offset. A date-time with no offset, a bare date, or a phrase like `tomorrow` is rejected.

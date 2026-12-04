@@ -30,7 +30,7 @@ Get `Account`, `Contact`, `Lead`, `Opportunity`, `Task`, `Event`, `Note`, `Conte
 
 Use the object's `keyPrefix` from its describe to identify the type of a linked ID. Do not assume every `WhatId` names an opportunity.
 
-A person account has `IsPersonAccount = true` and a related contact in `PersonContactId`. Treat the account and that contact as one person, not two people or a business company. Map both IDs to that person for activity and note links. An opportunity on a person account has no direct company mapping. Include it in the [import questions](import-export.md#before-you-import), together with opportunities that lack `AccountId`.
+A person account has `IsPersonAccount = true` and a related contact in `PersonContactId`. Treat the account and its contact as one person. Map both IDs to that person for activity and note links. An opportunity on a person account links to that person through `people`. Include an opportunity with no `AccountId` and no contact role in the [import questions](import-export.md#before-you-import).
 
 ## Map to Sofatofu
 
@@ -65,7 +65,8 @@ Check `IsConverted`. When it is `true`, import the contact in `ConvertedContactI
 | Salesforce value                                                              | Sofatofu field or use                                                                                                                             |
 | ----------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `Opportunity.Name`                                                            | `name`                                                                                                                                            |
-| `AccountId`                                                                   | `company`                                                                                                                                         |
+| `AccountId`                                                                   | `company` for a business account, or a person in `people` for a person account                                                                    |
+| `OpportunityContactRole.ContactId`                                            | `people`, using the imported contacts. `Role` and `IsPrimary` have no built-in field.                                                             |
 | `StageName`                                                                   | `stage`, using `OpportunityStage` to identify its meaning                                                                                         |
 | `Amount`                                                                      | `value`, only when the record's currency matches the workspace currency                                                                           |
 | `CloseDate`                                                                   | For open opportunities (`IsClosed = false`), `expected_close_date`. For closed ones, a custom date field for the close date.                      |
@@ -74,7 +75,7 @@ Check `IsConverted`. When it is `true`, import the contact in `ConvertedContactI
 | `OpportunityLineItem`                                                         | Product rows for the deal's note: `Name`, `Quantity`, `UnitPrice`, `TotalPrice`. Do not add their total to `Amount`.                              |
 | `Description`                                                                 | A `long_text` custom field. For a value over 10000 characters, follow the [multi-line text rule](import-export.md#data-with-no-field-of-its-own). |
 
-`OpportunityStage` gives `IsActive`, `IsClosed`, `IsWon` and `SortOrder`. More than one stage can mean won or closed. Use these flags rather than guesses from stage names. `RecordType.BusinessProcessId` identifies the sales process, which restricts the available stages. Picklist API values can differ from displayed labels.
+`OpportunityStage` provides `IsActive`, `IsClosed`, `IsWon` and `SortOrder`. Multiple stages can represent won or closed deals. Use the flags, rather than stage names, to set `outcome`: `won` when `IsWon = true`, `lost` when `IsClosed = true` and `IsWon = false`, and `open` otherwise. `RecordType.BusinessProcessId` identifies the sales process, which determines the available stages. Picklist API values can differ from displayed labels.
 
 In a multi-currency org, read each record's `CurrencyIsoCode`. Otherwise, confirm the org currency with the user. Map `AnnualRevenue` and other money values to custom currency fields only when each value's currency matches the field's currency. Include unresolved stage, owner and currency mappings in [Before you import](import-export.md#before-you-import).
 
@@ -124,16 +125,16 @@ A line-item note comes from its opportunity. Give it a source ID under the deriv
 
 Use [When data doesn't fit](import-export.md#when-data-doesnt-fit) for these Salesforce cases.
 
-| Salesforce data                                                                                                           | What a direct copy would lose or change                                                           |
-| ------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
-| Formula fields (`calculated`), roll-up summaries, `ExpectedRevenue`, scores                                               | A copied result no longer recalculates. Data Export excludes formula and roll-up summary fields.  |
-| `AccountHistory`, `ContactHistory`, `OpportunityFieldHistory`, `OpportunityHistory`                                       | Source history is not Sofatofu change history.                                                    |
-| Open tasks, future events, reminders, `NextStep`                                                                          | Planned work is not a completed activity.                                                         |
-| `Case`, `Campaign`, `Product2`, price books, quotes, contracts, assets, custom objects                                    | No matching record type                                                                           |
-| `Attachment`, non-note `ContentVersion`, email attachments, recordings                                                    | No file storage. An enhanced note's text is separate from these files.                            |
-| Indirect `AccountContactRelation`, `Account.ParentId`, `Contact.ReportsToId`, `OpportunityContactRole`, opportunity teams | No matching relationship. A contact role does not become an activity participant by itself.       |
-| Reports, dashboards, list views, flows, assignment rules, Sales Engagement cadences                                       | Source configuration, not CRM records                                                             |
-| Multiple sales processes                                                                                                  | One stage list cannot keep separate processes. The record type name can remain in a custom field. |
+| Salesforce data                                                                                 | What a direct copy would lose or change                                                           |
+| ----------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| Formula fields (`calculated`), roll-up summaries, `ExpectedRevenue`, scores                     | A copied result no longer recalculates. Data Export excludes formula and roll-up summary fields.  |
+| `AccountHistory`, `ContactHistory`, `OpportunityFieldHistory`, `OpportunityHistory`             | Source history is not Sofatofu change history.                                                    |
+| Open tasks, future events, reminders, `NextStep`                                                | Planned work is not a completed activity.                                                         |
+| `Case`, `Campaign`, `Product2`, price books, quotes, contracts, assets, custom objects          | No matching record type                                                                           |
+| `Attachment`, non-note `ContentVersion`, email attachments, recordings                          | No file storage. An enhanced note's text is separate from these files.                            |
+| Indirect `AccountContactRelation`, `Account.ParentId`, `Contact.ReportsToId`, opportunity teams | No matching relationship.                                                                         |
+| Reports, dashboards, list views, flows, assignment rules, Sales Engagement cadences             | Source configuration, not CRM records                                                             |
+| Multiple sales processes                                                                        | One stage list cannot keep separate processes. The record type name can remain in a custom field. |
 
 ## Traps
 

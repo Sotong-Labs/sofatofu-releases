@@ -12,19 +12,19 @@ Check that each file has an ID column for its own items and each linked item. Re
 
 For API reads, use v2 where available. These endpoints provide the records and the data needed to map them:
 
-| Data                             | Read endpoint                                                                                                        |
-| -------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| Organizations and people         | `GET /api/v2/organizations`, `GET /api/v2/persons`                                                                   |
-| Deals                            | `GET /api/v2/deals` and `GET /api/v2/deals/archived`                                                                 |
-| Leads                            | `GET /api/v1/leads` and `GET /api/v1/leads/archived`                                                                 |
-| Activities                       | `GET /api/v2/activities?include_fields=attendees`                                                                    |
-| Notes                            | `GET /api/v1/notes`                                                                                                  |
-| Pipelines and stages             | `GET /api/v2/pipelines`, `GET /api/v2/stages`                                                                        |
-| Users                            | `GET /api/v1/users`                                                                                                  |
-| Field definitions                | `GET /api/v2/organizationFields`, `GET /api/v2/personFields`, `GET /api/v2/dealFields`, `GET /api/v2/activityFields` |
-| Lead labels and activity types   | `GET /api/v1/leadLabels`, `GET /api/v1/activityTypes`                                                                |
-| Products on deals                | `GET /api/v2/deals/products?deal_ids=` with up to 100 comma-separated deal IDs                                       |
-| Email messages linked to records | `GET /api/v1/persons/{id}/mailMessages`, `GET /api/v1/deals/{id}/mailMessages`                                       |
+| Data                             | Read endpoint                                                                                                                                     |
+| -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Organizations and people         | `GET /api/v2/organizations`, `GET /api/v2/persons`                                                                                                |
+| Deals and their participants     | `GET /api/v2/deals` and `GET /api/v2/deals/archived`, then `GET /api/v1/deals/{id}/participants`, one request for each deal at a token cost of 10 |
+| Leads                            | `GET /api/v1/leads` and `GET /api/v1/leads/archived`                                                                                              |
+| Activities                       | `GET /api/v2/activities?include_fields=attendees`                                                                                                 |
+| Notes                            | `GET /api/v1/notes`                                                                                                                               |
+| Pipelines and stages             | `GET /api/v2/pipelines`, `GET /api/v2/stages`                                                                                                     |
+| Users                            | `GET /api/v1/users`                                                                                                                               |
+| Field definitions                | `GET /api/v2/organizationFields`, `GET /api/v2/personFields`, `GET /api/v2/dealFields`, `GET /api/v2/activityFields`                              |
+| Lead labels and activity types   | `GET /api/v1/leadLabels`, `GET /api/v1/activityTypes`                                                                                             |
+| Products on deals                | `GET /api/v2/deals/products?deal_ids=` with up to 100 comma-separated deal IDs                                                                    |
+| Email messages linked to records | `GET /api/v1/persons/{id}/mailMessages`, `GET /api/v1/deals/{id}/mailMessages`                                                                    |
 
 The regular deal and lead lists exclude archived items. Read both lists before applying the [import scope](import-export.md#before-you-import). Leave out deals with `status: "deleted"`. Archive state is separate from a deal's open, won or lost status.
 
@@ -42,7 +42,7 @@ Read users, pipelines, stages and field definitions before mapping record values
 | Lead to contacts           | `person_id`, `organization_id`, or both                                                                                          |
 | Owner to user              | `owner_id`. Resolve it through the users list, including users with `active_flag: false`, then use the email for the member map. |
 
-A deal without `org_id` may have a company through its contact's `org_id`. Check that this is the company for the deal. If neither link gives a company, include the deal in the [import questions](import-export.md#before-you-import).
+A deal links to its organization through `org_id` and to its contacts through `person_id` and its participants. Include a deal with neither link in the [import questions](import-export.md#before-you-import).
 
 A lead points to contacts that also appear in the person and organization lists. Apply its lead fields to those contacts, not to a second copy. Use the person when present, or the organization for an organization-only lead. For notes and activities linked only to a lead, resolve the lead's contact links.
 
@@ -75,16 +75,16 @@ If `emails` or `phones` has no non-empty `value`, omit the corresponding Sofatof
 
 ### Deal
 
-| Pipedrive deal                      | Sofatofu field                                                                                                                                                                                                                                                 |
-| ----------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `title`                             | `name`                                                                                                                                                                                                                                                         |
-| `org_id`                            | `company`, with the missing-organization check above                                                                                                                                                                                                           |
-| `status`, `pipeline_id`, `stage_id` | `stage`. Read status first: won and lost deals can keep an earlier pipeline stage. Map each open deal by its pipeline and stage together, not by stage name alone.                                                                                             |
-| `value`, `currency`                 | `value` only in the workspace currency. Include other currencies in the import questions.                                                                                                                                                                      |
-| `owner_id`                          | `owner` through the user-to-member map                                                                                                                                                                                                                         |
-| `expected_close_date`               | `expected_close_date`                                                                                                                                                                                                                                          |
-| `pipeline_id`                       | Custom select field with the pipeline name when several pipelines share the workspace's stage list                                                                                                                                                             |
-| Deal product rows                   | A deal line-item note linked through `deal`, per [Data with no field of its own](import-export.md#data-with-no-field-of-its-own). List each item's `name`, `quantity`, `item_price`, `discount`, `sum` and `currency`. The deal's creation time is `add_time`. |
+| Pipedrive deal                           | Sofatofu field                                                                                                                                                                                                                                                       |
+| ---------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `title`                                  | `name`                                                                                                                                                                                                                                                               |
+| `org_id`, `person_id`, deal participants | `company` through the organization map, and `people` through the person map                                                                                                                                                                                          |
+| `status`, `pipeline_id`, `stage_id`      | `stage`. Check `status` first because won and lost deals may still have an earlier pipeline stage. For a deal with status `won` or `lost`, choose a stage with the matching `outcome`. Map open deals using both their pipeline and stage, not the stage name alone. |
+| `value`, `currency`                      | `value` only in the workspace currency. Include other currencies in the import questions.                                                                                                                                                                            |
+| `owner_id`                               | `owner` through the user-to-member map                                                                                                                                                                                                                               |
+| `expected_close_date`                    | `expected_close_date`                                                                                                                                                                                                                                                |
+| `pipeline_id`                            | Custom select field with the pipeline name when several pipelines share the workspace's stage list                                                                                                                                                                   |
+| Deal product rows                        | A deal line-item note linked through `deal`, per [Data with no field of its own](import-export.md#data-with-no-field-of-its-own). List each item's `name`, `quantity`, `item_price`, `discount`, `sum` and `currency`. The deal's creation time is `add_time`.       |
 
 ### Activity
 
@@ -136,13 +136,13 @@ Apply the shared [Source IDs](import-export.md#source-ids) rules with `pipedrive
 
 Apply [When data doesn't fit](import-export.md#when-data-doesnt-fit) to these Pipedrive items:
 
-| Pipedrive data                                                                         | Limit                                                                                                           |
-| -------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
-| Email messages, when you read only export files                                        | These exports do not contain the messages. Read them through the API, or list the loss in the import questions. |
-| Future activities and activities with `done: false` that the user does not confirm     | Planned work, not completed activity                                                                            |
-| Activity counts, weighted value and rotten time                                        | Pipedrive computes these values. Sofatofu does not.                                                             |
-| Deal `flow`, field changelogs and stage history                                        | These do not become Sofatofu changes.                                                                           |
-| Product catalog, Projects, Campaigns, subscriptions, installments and goals            | These have no matching record type.                                                                             |
-| Files, Google Drive files and call recordings                                          | These do not become attachments in Sofatofu.                                                                    |
-| Deal `person_id`, deal participants, organization `parent` and `related` relationships | These have no matching record link.                                                                             |
-| Filters, Insights reports, dashboards, automations and web forms                       | These do not become workspace configuration.                                                                    |
+| Pipedrive data                                                                     | Limit                                                                                                           |
+| ---------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| Email messages, when you read only export files                                    | These exports do not contain the messages. Read them through the API, or list the loss in the import questions. |
+| Future activities and activities with `done: false` that the user does not confirm | Planned work, not completed activity                                                                            |
+| Activity counts, weighted value and rotten time                                    | Pipedrive computes these values. Sofatofu does not.                                                             |
+| Deal `flow`, field changelogs and stage history                                    | These do not become Sofatofu changes.                                                                           |
+| Product catalog, Projects, Campaigns, subscriptions, installments and goals        | These have no matching record type.                                                                             |
+| Files, Google Drive files and call recordings                                      | These do not become attachments in Sofatofu.                                                                    |
+| Organization `parent` and `related` relationships                                  | These have no matching record link.                                                                             |
+| Filters, Insights reports, dashboards, automations and web forms                   | These do not become workspace configuration.                                                                    |

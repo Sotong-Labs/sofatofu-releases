@@ -4,7 +4,7 @@ Sofatofu records each write that changes a value as a change. A write that chang
 
 Every member can read change history. Change reads have no `read_id`.
 
-Sofatofu keeps change history, including copies of deleted records, for 30 days. After that, you can no longer restore those records with `change reverse`.
+Sofatofu keeps change history, including copies of deleted records, for 90 days. After that, you can no longer restore those records with `change reverse`.
 
 ## Find a change
 
@@ -28,7 +28,7 @@ All filters are optional, and a change must match every filter you send. Results
 | `operation`                   | Match an operation name or prefix. `record.` matches record creations, updates and deletions, not reversals. `record.deal.update` matches deal updates. Reversals use `change.reverse`.                                                       |
 | `author`                      | Filter by the author's user ID, such as a member `id` from `member list`.                                                                                                                                                                     |
 | `since`, `until`              | Set inclusive time limits with ISO 8601 date-times ending in `Z` or an offset.                                                                                                                                                                |
-| `count`                       | Set to `true` to return the number of matches without change details.                                                                                                                                                                         |
+| `limit`                       | Set to `0` to return the number of matches without change details.                                                                                                                                                                            |
 
 Operation names include:
 
@@ -43,7 +43,7 @@ Operation names include:
 change get {"id":"m5n1p8q2r7s4","limit":100}
 ```
 
-`change get` returns the change's details and the items it affected under `records.items`. To read the next page, repeat the same call with `cursor` set to `records.next.cursor`. Each item has its `type`, `id` and `reversible`, plus `before` and `after` values when they exist. `reversible` tells you whether you can undo that record now. A creation has no `before`, and a record deletion has no `after`. For an update, `before` is the whole record and `after` holds only the values that changed. A `member` item uses the user ID as its `id`.
+`change get` returns the change's details and the items it affected under `records.items`. To read the next page, repeat the same call with `cursor` set to `records.next.cursor`. Each item has its `type`, `id` and `reversible`, plus `before` and `after` values when they exist. `reversible` tells you whether you can undo that record now. A creation has no `before`, and a record deletion has no `after`. For an update, `before` is the whole record and `after` holds only the values that changed. `after` shows only what the write sent, so a checkbox that a create left out is not in `after`, but the record holds `false`. A `member` item uses the user ID as its `id`.
 
 `author.id` is the user ID of whoever made the change. It matches the member `id` in `member list` and `user.id` in `auth whoami`. `author.name` is that user's current name, even after they've left the workspace.
 

@@ -35,11 +35,12 @@ HubSpot stores links as [associations](https://developers.hubspot.com/docs/api-r
 | ----------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
 | Contact to company                        | Person `company`. HubSpot type `1` marks the primary company. Type `279` is an unlabeled company link.                                         |
 | Deal to company                           | Deal `company`. Type `5` marks the primary company. Type `341` is an unlabeled company link.                                                   |
+| Deal to contacts                          | Deal `people`.                                                                                                                                 |
 | Activity to contacts, companies and deals | Activity `people`, `company` and `deal`. Keep the direct associations rather than inferring links from the timeline where an activity appears. |
 | Deal to line items                        | The items for a summary note on the deal.                                                                                                      |
 | Lead to contact or company                | The record whose lead state you map. Types `578` and `580` mark the primary contact and primary company.                                       |
 
-Use the primary company when present, or the sole company association. For multiple companies without a primary, a deal without a company, or an activity with multiple deals or companies, resolve the link choice under [Before you import](import-export.md#before-you-import). A contact's `company` property is free text, not a company association.
+Use the primary company when present, or the sole company association. For multiple companies without a primary, a deal with no company and no contact, or an activity with multiple deals or companies, resolve the link choice under [Before you import](import-export.md#before-you-import). A contact's `company` property is free text, not a company association.
 
 ## Map to Sofatofu
 
@@ -76,13 +77,14 @@ HubSpot's `leads` object is separate from `lifecyclestage` and `hs_lead_status`.
 | -------------------------------------------------------------------- | ------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `dealname`                                                           | `name`                                |                                                                                                                                                                         |
 | Primary company association                                          | `company`                             |                                                                                                                                                                         |
+| Contact associations                                                 | `people`                              |                                                                                                                                                                         |
 | `pipeline` and `dealstage`                                           | `stage`                               | Map the pair of internal IDs, or the confirmed pipeline and stage labels. Keep the pipeline label in a custom select field when the account has more than one pipeline. |
 | `amount`                                                             | `value`                               | Check `deal_currency_code` against the workspace currency.                                                                                                              |
 | `closedate`                                                          | `expected_close_date` or custom field | Use `expected_close_date` for open deals and a custom date field for the actual close date of closed deals. See [Traps](#traps) for the time zone.                      |
 | `hubspot_owner_id`                                                   | `owner`                               | Resolve an ID through the HubSpot owner's `id`, not `userId`, then match the owner's email to a member. For file labels, use the confirmed owner map.                   |
 | `closed_lost_reason`, `closed_won_reason`, `dealtype`, `hs_priority` | Custom fields                         |                                                                                                                                                                         |
 
-Use stage metadata when available, not stage labels, to identify outcomes. HubSpot defines stage probability `0.0` as lost and `1.0` as won. Two pipelines can have stages with the same label, so keep each pipeline and stage pair separate while mapping.
+Use stage metadata when available, rather than stage labels, to identify outcomes. Map HubSpot's stage probabilities to `outcome`: `1.0` means `won`, `0.0` means `lost`, and any other value means `open`. Two pipelines can have stages with the same label, so map each pipeline and stage pair separately.
 
 For the line-item note in [Data with no field of its own](import-export.md#data-with-no-field-of-its-own), read the deal's associated `line_items`: `name`, `quantity`, `price`, `amount` and `hs_line_item_currency_code`. The deal's creation time is `createdAt`.
 
@@ -116,7 +118,7 @@ The data below does not come in. List it in the import questions and the report,
 | `propertiesWithHistory`, **Date entered** and **Date exited** stage properties, pipeline audit        | HubSpot's history, not Sofatofu changes                                                 |
 | Incomplete tasks, `hs_task_reminders`, future meetings, scheduled emails                              | Planned work, not completed activity                                                    |
 | `hs_attachment_ids`, `hs_call_recording_url`                                                          | Files and recordings, not activity text                                                 |
-| Parent-company associations, secondary company links, deal-to-contact associations                    | Links with no matching Sofatofu field                                                   |
+| Parent-company associations, secondary company links                                                  | Links with no matching Sofatofu field                                                   |
 
 ## Traps
 
