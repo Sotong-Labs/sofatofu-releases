@@ -1,6 +1,6 @@
 {
   "name": "sofatofu",
-  "version": "0.11.1",
+  "version": "0.11.2",
   "description": "Let your agent keep your CRM up to date. Ask it to find contacts, log calls, and update deals in Sofatofu. See what changed and why, and undo most changes.",
   "author": {
     "name": "Sam Kah Man",
@@ -91,7 +91,7 @@
         }
       },
       "publication": {
-        "release_notes": "### 🧭 Start with your own work\n\nStarter prompts replace sample-record requests in portal setup, empty record pages, the empty Ledger, and `sofatofu init`. The prompts ask your agent to learn about your work and suggest what to track and import. Companies, People, Deals, and Activities each have their own prompt.\n\nThe agent skill tells your agent to offer help when a workspace or record type is empty. It checks existing records, stages, and fields, then asks a few short questions about your work and where you keep your data. It proposes a setup that fits your work, reuses existing stages and fields, and waits for your confirmation before making changes."
+        "release_notes": "### 📅 Year fields\n\nUse year custom fields for values such as a company's founding year, without a month or day. Years accept whole numbers from 1 to 9999 and support filtering and sorting. The portal shows and edits 2026, not 2,026.\n\n### 📋 Choose your table size\n\nChoose 25, 50, 100, or 200 rows per page from the bottom of a record table in the portal. The default is 50. The page link keeps your choice, and changing it takes you to the first page.\n\nOn phones, the first table column takes less space so you can see more of the other columns as you scroll sideways.\n\n### 🧭 Setup help on empty record pages\n\nSetup steps and the page's starter prompt stay visible while that record type has no records. After your agent makes its first change in the workspace, the connection step shows as done and hides its setup prompt. Choose Show setup prompt to open it again."
       }
     }
   }

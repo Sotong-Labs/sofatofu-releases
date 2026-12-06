@@ -1,6 +1,6 @@
 {
   "name": "sofatofu",
-  "version": "0.11.1",
+  "version": "0.11.2",
   "displayName": "Sofatofu",
   "description": "Let your agent keep your CRM up to date. Ask it to find contacts, log calls, and update deals in Sofatofu. See what changed and why, and undo most changes.",
   "author": {

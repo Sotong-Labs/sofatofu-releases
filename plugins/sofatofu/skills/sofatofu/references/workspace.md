@@ -87,7 +87,7 @@ What to know about stages:
 
 ## Create or change a custom field
 
-Pass `field` a JSON object. To create a field, leave out `id` and supply `record_type`, `name` and `type`. The types are `text`, `long_text`, `number`, `currency`, `date`, `checkbox`, `select` and `multi_select`. A `long_text` field holds text that keeps its line breaks, such as notes. A `select` field holds one option, and a `multi_select` field holds a list of options, such as tags. A `checkbox` field is always `true` or `false`. When you create one, every record of its type starts as `false`. This does not change the records' `updated_at` or add record changes to the ledger.
+Pass `field` a JSON object. To create a field, leave out `id` and supply `record_type`, `name` and `type`. The types are `text`, `long_text`, `number`, `currency`, `date`, `year`, `checkbox`, `select` and `multi_select`. A `year` field holds an integer from 1 to 9999, such as `2026`. A `long_text` field holds text that keeps its line breaks, such as notes. A `select` field holds one option, and a `multi_select` field holds a list of options, such as tags. A `checkbox` field is always `true` or `false`. When you create one, every record of its type starts as `false`. This does not change the records' `updated_at` or add record changes to the ledger.
 
 Create a select field with three options:
 

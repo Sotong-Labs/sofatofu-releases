@@ -64,9 +64,7 @@ record search {"type":"deal","filter":{"name":{"contains":"pilot"}}}
 
 ## Any of several filters
 
-Use `or` to find records that match at least one filter in a list.
-
-Each filter must contain at least one condition. All conditions within that filter must match.
+Use `or` to find records that match at least one filter in a list. Each filter must contain at least one condition. All conditions within that filter must match.
 
 ```text
 record search {"type":"company","filter":{"or":[{"domain":{"in":["acme.example.com","bolt.example.com"]}},{"name":{"in":["Cobalt"]}}]},"limit":200}
@@ -129,6 +127,7 @@ Use `fields.<Name>` as the key for an active custom field, for example `{"fields
 | `long_text`          | `equals`, `in`, `not_in`               | Text of 1 to 10000 characters with no hidden or direction-control character, NUL, or half of a character pair |
 | `number`, `currency` | `equals`, `in`, `not_in`, `gte`, `lte` | Number                                                                                                        |
 | `date`               | `equals`, `in`, `not_in`, `gte`, `lte` | Date, such as `2026-10-31`                                                                                    |
+| `year`               | `equals`, `in`, `not_in`, `gte`, `lte` | Integer from 1 to 9999, such as `2026`                                                                        |
 | `checkbox`           | `equals`, `in`, `not_in`               | `true` or `false`                                                                                             |
 | `select`             | `equals`, `in`, `not_in`               | Option name                                                                                                   |
 | `multi_select`       | `equals`, `in`, `not_in`               | Option name                                                                                                   |
