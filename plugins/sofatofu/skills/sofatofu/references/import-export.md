@@ -32,7 +32,7 @@ Give every imported record a `source_id`. It links records to each other and let
 2. **Scope.** By default, import all companies and people, open deals, deals closed in the last 12 months, and activities from the last 12 months. Count the rows for this default and for the full data, so the user can choose.
 3. **Map.** Run `workspace get` and `member list` to see the stages, custom fields, currency and members. Compare source columns with the built-in fields in [Fields and matching](records.md#fields-and-matching) and the custom fields from `workspace get`. Check only custom fields for the same `record_type` with `archived: false`. Reuse an existing field when it holds the same kind of value and its type fits, even if its name differs. Create a custom field only when no existing field fits. Convert values as needed. List any columns you will leave out and explain why. Match each source stage to a workspace stage and each source owner to a member. The [table below](#data-with-no-field-of-its-own) covers the usual cases.
 4. **Questions.** Ask the user one batch of questions. Include the two scope counts, the source ID form, each loss of data, and each stage, owner or currency with no match. Include each existing field you will use and each new custom field you propose.
-5. **Setup.** Before importing records, ask an owner to add any missing stages, fields and currency settings. Set each stage's `outcome` to `open`, `won` or `lost` to match the source data. The owner must make these changes. See [Workspace configuration](workspace.md).
+5. **Setup.** Before importing records, add any missing stages and fields and set the currency if needed. Set each stage's `outcome` to `open`, `won` or `lost` to match the source data. See [Workspace configuration](workspace.md).
 
 Then clean the rows:
 
@@ -102,7 +102,7 @@ If a later run updated a record, the change that created it can't be reversed. R
 
 Map source data to Sofatofu's supported record types and fields without changing its meaning. If there is no suitable mapping, explain what would be lost or changed and agree with the user before importing.
 
-Did anything go wrong, or not come in? Let us know with `feedback send`.
+If something goes wrong or data does not come in, offer to send a short fault report with [`feedback send`](../SKILL.md#send-feedback).
 
 ## Export records
 

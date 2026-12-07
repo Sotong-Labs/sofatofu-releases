@@ -1,6 +1,6 @@
 {
   "name": "sofatofu",
-  "version": "0.11.2",
+  "version": "0.12.0",
   "description": "Let your agent keep your CRM up to date. Ask it to find contacts, log calls, and update deals in Sofatofu. See what changed and why, and undo most changes.",
   "author": {
     "name": "Sam Kah Man",
@@ -91,7 +91,7 @@
         }
       },
       "publication": {
-        "release_notes": "### 📅 Year fields\n\nUse year custom fields for values such as a company's founding year, without a month or day. Years accept whole numbers from 1 to 9999 and support filtering and sorting. The portal shows and edits 2026, not 2,026.\n\n### 📋 Choose your table size\n\nChoose 25, 50, 100, or 200 rows per page from the bottom of a record table in the portal. The default is 50. The page link keeps your choice, and changing it takes you to the first page.\n\nOn phones, the first table column takes less space so you can see more of the other columns as you scroll sideways.\n\n### 🧭 Setup help on empty record pages\n\nSetup steps and the page's starter prompt stay visible while that record type has no records. After your agent makes its first change in the workspace, the connection step shows as done and hides its setup prompt. Choose Show setup prompt to open it again."
+        "release_notes": "### 👥 Admin role\n\nGive a teammate the admin role to manage workspace settings and invitations. Admins can rename the workspace, set its currency if none is set, change deal stages and custom fields, and undo settings changes. They can invite people, list and revoke invitations, and remove people with the member role.\n\nOnly owners can change roles, remove admins or owners, manage billing, or delete the workspace. All three roles can work with CRM records, review history, and undo record changes.\n\n### 🔑 Change roles and share ownership\n\nWorkspace owners can choose Owner, Admin, or Member from the role menu on the portal's Members page, or ask their agent to change a role with `member update`. People who accept an invitation join with the member role.\n\nA workspace can have several owners. To transfer ownership, make another member an owner, then change your own role to admin or member. The last owner cannot step down or be removed. Role changes appear in the Ledger, but you cannot undo them there. To correct a role, change it again.\n\nThe new [members and roles guide](https://sofatofu.com/docs/members-and-roles) explains permissions, role changes, and ownership transfers.\n\n### 💬 Feedback with your approval\n\nThe agent skill tells your agent to send feedback only when you ask, or after it shows you the exact report and you agree. It tells the agent to include the operation, error, and expected result, and leave out your conversation, CRM data, and personal data."
       }
     }
   }

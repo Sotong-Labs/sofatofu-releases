@@ -35,7 +35,7 @@ Operation names include:
 - `record.<type>.create`, `record.<type>.update`, `record.<type>.delete`
 - `change.reverse`
 - `workspace.create`, `workspace.rename`, `workspace.currency.set`, `workspace.stage.create`, `workspace.stage.update`, `workspace.field.create`, `workspace.field.update`
-- `account.invitation.create`, `account.invitation.revoke`, `account.member.create`, `account.member.remove`
+- `account.invitation.create`, `account.invitation.revoke`, `account.member.create`, `account.member.update`, `account.member.remove`
 
 ## Inspect changed values
 
@@ -67,7 +67,7 @@ No two changes with `reversibility: "all"` share a record, so undoing one never 
 
 By default a reversal covers every item in the change. To reverse only some items, list them in `record_ids`. This works for record and configuration changes alike. Choose the items the request covers, and no others.
 
-A reversal takes no `read_id`. `reversible: true` shows that no write has touched the record since the change, so you don't read the records first. Only owners can reverse currency, stage or field changes; other members receive `forbidden`.
+A reversal takes no `read_id`. `reversible: true` shows that no write has touched the record since the change, so you don't read the records first.
 
 For example, restore one person from a deletion of many and leave the others deleted:
 

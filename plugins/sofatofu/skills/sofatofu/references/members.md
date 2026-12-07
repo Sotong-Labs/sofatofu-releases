@@ -2,9 +2,9 @@
 
 Members are the people who can access the workspace. They're not CRM person records.
 
-Every member can list the members. Only owners can invite someone, remove a member, list invitations or revoke an invitation.
+A member's role is `owner`, `admin` or `member`. A workspace can have several owners.
 
-These writes are recorded as changes, but `change reverse` can't undo them. To correct access, take another action instead, such as revoking an invitation or sending a new one.
+`change reverse` can't undo member or invitation changes.
 
 ## List members and invitations
 
@@ -45,6 +45,16 @@ An invitation can be accepted for 48 hours. The invited person has to sign in wi
 
 Your part of the task is done once you've created the invitation and reported delivery. Wait for acceptance only if the task needs it.
 
+## Change a member's role
+
+Use the `id` and `read_id` from a `member list` page that contains the member:
+
+```text
+member update {"id":"9Xq4tLm2Rv7Kp1Nz8Bw3Hc6Jd0Fy5Gsa","role":"owner","reason":"Share workspace ownership with the sales lead","read_id":"<read_id>"}
+```
+
+To transfer ownership, make another member an owner, then change your own role to `admin` or `member`.
+
 ## Remove a member
 
 Use the `id` and `read_id` from a `member list` page that contains the member:
@@ -53,7 +63,7 @@ Use the `id` and `read_id` from a `member list` page that contains the member:
 member remove {"id":"9Xq4tLm2Rv7Kp1Nz8Bw3Hc6Jd0Fy5Gsa","reason":"Member left the company","read_id":"<read_id>"}
 ```
 
-The member loses access right away. A `sole_owner` error means the workspace has only one owner, so that membership can't be removed.
+The member loses access right away.
 
 ## Revoke an invitation
 

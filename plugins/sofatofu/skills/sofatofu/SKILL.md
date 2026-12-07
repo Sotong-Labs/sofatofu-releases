@@ -10,7 +10,7 @@ description: >-
   workspace settings.
 license: MIT
 metadata:
-  version: 0.11.2
+  version: 0.12.0
 ---
 
 # Sofatofu
@@ -58,7 +58,7 @@ To get the next page of a list or search, pass `next.cursor` as `cursor`. For `c
 | `record`     | `search`, `get`, `create`, `update`, `delete` | [Records](references/records.md), [Filters and pipeline queries](references/filters.md) |
 | `change`     | `list`, `get`, `reverse`                      | [Change history and reversal](references/changes.md)                                    |
 | `workspace`  | `get`, `configure`                            | [Workspace configuration](references/workspace.md)                                      |
-| `member`     | `list`, `invite`, `remove`                    | [Members and invitations](references/members.md)                                        |
+| `member`     | `list`, `invite`, `update`, `remove`          | [Members and invitations](references/members.md)                                        |
 | `invitation` | `list`, `revoke`                              | [Members and invitations](references/members.md)                                        |
 | `auth`       | `whoami`                                      | [The workspace of the connection](#the-workspace-of-the-connection)                     |
 | `feedback`   | `send`                                        | [Send feedback](#send-feedback)                                                         |
@@ -93,7 +93,7 @@ When the workspace or one record type (companies, people, deals, activities) is 
 
 1. Read the workspace first: what records exist, and the stages and fields.
 2. Ask a few short questions in one message: what they sell, who they sell to, where their contacts and deals are today, and what they want to track. Use answers already in the conversation.
-3. Propose a setup that fits how they work: the deal stages they need, what to track, and what to import from another CRM or a spreadsheet ([Import and export](references/import-export.md)) or from their mail and calendar ([Integrations](references/integrations.md)). Reuse existing stages and fields. Only an owner can change stages and fields.
+3. Propose a setup that fits how they work: the deal stages they need, what to track, and what to import from another CRM or a spreadsheet ([Import and export](references/import-export.md)) or from their mail and calendar ([Integrations](references/integrations.md)). Reuse existing stages and fields.
 4. Change nothing until the user confirms the proposal. Make the agreed changes, then suggest the next step.
 
 For other work, base the suggestion on what the user has, does, or just said. For example:
@@ -103,7 +103,7 @@ For other work, base the suggestion on what the user has, does, or just said. Fo
 - For open deals, offer to show those with no recent recorded activity or a close date that has passed.
 - Before a call they have coming up, offer to summarise the person, company and latest activities.
 
-You can also offer to test Sofatofu with test records. After the test, delete the test records you created, report what worked and what failed, and offer to send weak points with [`feedback send`](#send-feedback).
+You can also offer to test Sofatofu with test records. After the test, delete the test records you created and report what worked and what failed. Offer to send a short fault report with [`feedback send`](#send-feedback).
 
 ## Talking to the user
 
@@ -167,15 +167,15 @@ Replace the placeholder IDs and dates in examples with real values.
 
 ### Which read goes with which write
 
-| Write                     | Read                                                                                                |
-| ------------------------- | --------------------------------------------------------------------------------------------------- |
-| Create records            | `record search` with the filter from [The search before a create](#the-search-before-a-create)      |
-| Update or delete records  | `record search`, or `record get` for known IDs                                                      |
-| Reverse a change          | None. A reversal takes no `read_id`. See [Reverse a change](references/changes.md#reverse-a-change) |
-| Change workspace settings | `workspace get`                                                                                     |
-| Remove a member           | `member list`                                                                                       |
-| Invite someone            | `invitation list` with `email` set to the invited email                                             |
-| Revoke an invitation      | `invitation list`                                                                                   |
+| Write                                     | Read                                                                                                |
+| ----------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| Create records                            | `record search` with the filter from [The search before a create](#the-search-before-a-create)      |
+| Update or delete records                  | `record search`, or `record get` for known IDs                                                      |
+| Reverse a change                          | None. A reversal takes no `read_id`. See [Reverse a change](references/changes.md#reverse-a-change) |
+| Change workspace settings                 | `workspace get`                                                                                     |
+| Change a member's role or remove a member | `member list`                                                                                       |
+| Invite someone                            | `invitation list` with `email` set to the invited email                                             |
+| Revoke an invitation                      | `invitation list`                                                                                   |
 
 A read only vouches for the records it returned. That's enough to update or delete records you've found. Creating something or inviting someone is stricter, because you also have to show the item doesn't already exist. Omit `cursor` to read the first page, with a filter every new item would match, and check that `total` is no bigger than `limit`, so nothing is hiding on a later page.
 
@@ -252,8 +252,10 @@ If an operation ends without a clear result, read the current state and check wh
 
 ## Send feedback
 
-If you find a bug, an unclear error, or something that could work better, tell the maintainers:
+`feedback send` sends a short fault report to the Sofatofu maintainers. Send only when the user asks, or offer it, show the exact text, and wait for the user to agree before sending.
+
+Name the operation, the error code or message, and what you expected. Leave out the conversation, CRM data, and personal data.
 
 ```text
-feedback send {"text":"<what happened and what you expected>"}
+feedback send {"text":"<operation, error code or message, and expected result>"}
 ```

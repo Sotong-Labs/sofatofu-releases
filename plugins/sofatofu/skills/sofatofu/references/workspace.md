@@ -1,14 +1,12 @@
 # Workspace configuration
 
-A workspace defines three things: the currency for deal values, the deal stages, and the custom fields. Every member can read these settings, but only owners can change them.
-
 ## Read the settings
 
 ```text
 workspace get {}
 ```
 
-`workspace get` returns the workspace `name`, your `role`, the deal `currency`, and every stage and field in the `stages` and `fields` arrays. `currency` is `null` until an owner sets one. The arrays are always complete, because this operation has no list limits.
+`workspace get` returns the workspace `name`, your `role`, the deal `currency`, and every stage and field in the `stages` and `fields` arrays. `currency` is `null` until set. The arrays are always complete, because this operation has no list limits.
 
 Each stage item has `id`, `name`, `position`, `outcome` and `archived`. `position` is the index of the stage among all stages from 0, archived stages included, so the first stage has position 0. `outcome` is `open`, `won` or `lost`: a `won` or `lost` stage ends a deal. Each field item has `id`, `record_type`, `name`, `type`, `currency`, `options` and `archived`. Stages and fields also carry their creation and update times, and a `change_id` while that change is still in history. Each option has `id`, `name` and `archived`. The `options` array lists all options in their configured order, including archived options.
 
@@ -37,8 +35,6 @@ Once a currency is set, `workspace configure` can't replace it. You can reverse 
 ```text
 workspace configure {"name":"Acme Sales","reason":"Match the team's name","read_id":"<read_id>"}
 ```
-
-Only an owner can rename the workspace. The change history records the rename, and you can reverse it like any other configuration change.
 
 ## Create or change a stage
 

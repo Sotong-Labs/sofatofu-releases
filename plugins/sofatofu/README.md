@@ -24,6 +24,10 @@ codex plugin add sofatofu@sofatofu
 
 To connect, sign in to Sofatofu in the browser, choose a workspace, and approve the connection. In Claude Code, run `/mcp` and select sofatofu to start the sign-in.
 
+## Feedback
+
+Your agent can send a short fault report to the Sofatofu maintainers. It asks you first and shows you the text.
+
 ## Links
 
 - Documentation: <https://sofatofu.com/skills/sofatofu/SKILL>
