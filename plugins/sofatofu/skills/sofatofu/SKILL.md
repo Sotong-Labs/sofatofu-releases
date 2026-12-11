@@ -10,7 +10,7 @@ description: >-
   workspace settings.
 license: MIT
 metadata:
-  version: 0.12.0
+  version: 0.12.1
 ---
 
 # Sofatofu
@@ -19,7 +19,7 @@ Sofatofu is an AI-first CRM designed for safe autonomous work. Your agent manage
 
 Start here:
 
-- If you have no Sofatofu tools and no `sofatofu` command, follow the [installation guide](https://sofatofu.com/docs/installation.md). It explains which connection fits your environment.
+- If you have no Sofatofu tools and no `sofatofu` command, Sofatofu is not connected. Ask the user to connect it, as [Sign in](references/setup.md#sign-in) describes.
 - If no user is signed in, read [Setup and sign-in](references/setup.md) first.
 - If you work through the `sofatofu` CLI, read [Use the CLI](references/cli.md) before your first command.
 

@@ -4,7 +4,7 @@ Follow [Import and export](import-export.md) for the import method. This page co
 
 ## Get the data
 
-Use the [Pipedrive API](https://developers.pipedrive.com/docs/api/v1) with access the user provides, or ask for [export files](https://support.pipedrive.com/en/article/exporting-data-from-pipedrive). Both paths return only data visible to that Pipedrive user. Pipedrive's [MCP server](https://support.pipedrive.com/en/article/mcp-tools) has no tools for archived deals or leads. If you read through it, get archived items from an export.
+Ask the user for [export files](https://support.pipedrive.com/en/article/exporting-data-from-pipedrive) first. You need no credential to read them. Next, read through Pipedrive's [MCP server](https://support.pipedrive.com/en/article/mcp-tools) if you already have it. It has no tools for archived deals or leads, so get archived items from an export. Otherwise, read the [Pipedrive API](https://developers.pipedrive.com/docs/api/v1) with a token that the user puts in an environment variable of your shell, such as `PIPEDRIVE_API_TOKEN`. Your code reads the token from there. Never ask for a token in the chat, and never write one to a file. Each path returns only data visible to that Pipedrive user.
 
 For files, a global admin opens **Tools and apps > Export data** and exports Organizations, People, Deals, Leads, Activities and Notes as Excel or CSV. Select all archive states for deals and leads. Export activities and notes separately, even when they link to deals or contacts. For line items, check that the files hold each deal's products, not only the product catalog.
 

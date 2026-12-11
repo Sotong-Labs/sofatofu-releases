@@ -2,7 +2,7 @@
 
 Each Sofatofu connection gives access to one workspace, which the user chooses when approving access. If a command or tool fails, follow the instructions in its `message`.
 
-If neither Sofatofu tools nor the `sofatofu` command are available, follow the [installation guide](https://sofatofu.com/docs/installation.md).
+If neither Sofatofu tools nor the `sofatofu` command are available, ask the user to connect Sofatofu, as [Sign in](#sign-in) describes.
 
 ## Check the connection
 
@@ -18,7 +18,7 @@ When the check returns the user and the workspace, make sure they are the ones t
 If the check tells you to sign in, connect with what you have, then check again. A new connection needs the user to sign in, approve access and choose the workspace in the browser. If the task names a workspace, tell the user which one to choose.
 
 - **Connector:** offer the [official Claude plugin](https://claude.ai/plugins/id/plugin_012EuntBUbGjd5seGsdNTo5b) or the [official ChatGPT app](https://chatgpt.com/plugins/plugin_asdk_app_6ae9b62bae6481918de138ac09ff76cc). The Claude plugin includes the Sofatofu skill. In another app that supports MCP, ask the user to add a custom connector with the URL `https://sofatofu.com/mcp`.
-- **CLI:** if the `sofatofu` command is missing, follow the [installation guide](https://sofatofu.com/docs/installation.md#set-up-the-cli). Do not install the CLI in a chat app's temporary code sandbox. Otherwise run `sofatofu auth login`. Until the user approves access, it returns a link (`verification_uri_complete`) and a code (`user_code`). Give the user the link and code once. Ask them to open the link in their own browser, sign in, choose a workspace, and approve access. Run the same command again to check. If you get the same link again, approval is still pending, so do not ask the user again. You are signed in when the command returns the user and the workspace.
+- **CLI:** if the `sofatofu` command is missing, ask the user to install the CLI. Install it only if the user asks you to. Do not install or use the CLI in a chat app's temporary code sandbox, because the CLI and its sign-in do not stay there. When the command is available, run `sofatofu auth login`. Until the user approves access, it returns a link (`verification_uri_complete`) and a code (`user_code`). Give the user the link and code once. Ask them to open the link in their own browser, sign in, choose a workspace, and approve access. Run the same command again to check. If you get the same link again, approval is still pending, so do not ask the user again. You are signed in when the command returns the user and the workspace.
 
 After a new sign-in, follow [Choose a next action](../SKILL.md#choose-a-next-action).
 

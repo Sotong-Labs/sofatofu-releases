@@ -4,7 +4,11 @@ Follow [Import and export](import-export.md) for the import method. This page gi
 
 ## Get the data
 
-For API reads, use an existing HubSpot private app token or a [service key](https://developers.hubspot.com/docs/apps/developer-platform/build-apps/authentication/account-service-keys). Give it only the read access needed for the objects you will import. The [API reference](https://developers.hubspot.com/docs/api-reference/legacy/crm/understanding-the-crm) lists the required scopes for each endpoint.
+Get the data in one of these ways, in this order:
+
+1. Ask the user for export files, as described below. You need no credential to read them.
+2. If you already have HubSpot's own connector, read through it.
+3. Read the API with an existing HubSpot private app token or a [service key](https://developers.hubspot.com/docs/apps/developer-platform/build-apps/authentication/account-service-keys) that the user puts in an environment variable of your shell, such as `HUBSPOT_TOKEN`. Your code reads the token from there. Never ask for a token in the chat, and never write one to a file. Give the token only the read access needed for the objects you will import. The [API reference](https://developers.hubspot.com/docs/api-reference/legacy/crm/understanding-the-crm) lists the required scopes for each endpoint.
 
 Read these endpoints at `https://api.hubapi.com`:
 
@@ -19,7 +23,7 @@ Read these endpoints at `https://api.hubapi.com`:
 
 HubSpot search stops at 10,000 results per query. Use the record list endpoints for a full extract. If the import includes lists, read their [memberships](https://developers.hubspot.com/docs/api-reference/legacy/crm/lists/guide), not only their names.
 
-For files, follow HubSpot's [record export guide](https://knowledge.hubspot.com/import-and-export/export-records). Open the all-records list view of Contacts, Companies and Deals, and export each separately. Choose CSV, English column headers, **All properties and associations on records**, and **All associated records**. The default association setting stops at 1,000 IDs per column. Include all email addresses and all company domains. Read every file if the export arrives as a ZIP. Read the CSV files with the rules in [Get the data](import-spreadsheet.md#get-the-data) and [Traps](import-spreadsheet.md#traps).
+For files, the user exports records as HubSpot's [record export guide](https://knowledge.hubspot.com/import-and-export/export-records) describes. Open the all-records list view of Contacts, Companies and Deals, and export each separately. Choose CSV, English column headers, **All properties and associations on records**, and **All associated records**. The default association setting stops at 1,000 IDs per column. Include all email addresses and all company domains. Read every file if the export arrives as a ZIP. Read the CSV files with the rules in [Get the data](import-spreadsheet.md#get-the-data) and [Traps](import-spreadsheet.md#traps).
 
 Calls and [tasks](https://knowledge.hubspot.com/tasks/export-tasks) also have exports. For notes, meetings and emails, use the activity APIs or check which activity reports the account can export. Check that the files contain bodies, dates, record IDs and association IDs. A CRM backup is not a substitute: it omits associations and activity data.
 

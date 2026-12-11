@@ -11,7 +11,7 @@ Each source has a page on how to get its data, how its objects link together, an
 
 ## Send the rows
 
-Recommend the CLI for import and export. It needs a persistent shell that meets the requirements in the [installation guide](https://sofatofu.com/docs/installation.md#set-up-the-cli). If you have no suitable shell, tell the user that an agent with a persistent shell, such as Claude Code or Codex on their computer, can do this with the CLI. Ask if they have one. If they do, ask them to run the import or export there. If not, continue through the connector with inline batches.
+Recommend the CLI for import and export. It needs a persistent shell, where files and the home folder stay between sessions, with a credential store: macOS Keychain, Windows Credential Manager, or a running Linux secret service. A chat app's temporary code sandbox does not qualify. If you have no suitable shell, tell the user that an agent with a persistent shell, such as Claude Code or Codex on their computer, can do this with the CLI. Ask if they have one. If they do, ask them to run the import or export there. If not, continue through the connector with inline batches.
 
 Use code for the rows. Read the source, convert the values and build each batch with a script. With the CLI, the script writes each batch to a JSON file and passes it with `--records @<path>` (see [Use the CLI](cli.md)), so the rows stay out of your context.
 

@@ -4,7 +4,7 @@ Follow [Import and export](import-export.md) for the import method. This page co
 
 ## Get the data
 
-- **API:** use access to the Salesforce org that the user approved. Check that the org allows API access and the signed-in user has **API Enabled**. Read each object's describe for its available fields and types. Record and field permissions limit what you can read. For REST queries, follow `nextRecordsUrl` until `done` is `true`. Use Bulk API 2.0 query jobs for large objects.
+- **API:** use access to the Salesforce org that the user approved in their own tools, such as a Salesforce connector or a signed-in Salesforce CLI. Never ask for a password or token in the chat, and never write one to a file. Check that the org allows API access and the signed-in user has **API Enabled**. Read each object's describe for its available fields and types. Record and field permissions limit what you can read. For REST queries, follow `nextRecordsUrl` until `done` is `true`. Use Bulk API 2.0 query jobs for large objects.
 - **Data Export:** in **Setup**, search for **Data Export**, select **Export Now**, choose the file encoding and the objects, then select **Start Export**. Ask the user to download every ZIP within 48 hours of the email. A new export removes the files. The ZIPs contain CSV files. Export availability depends on the edition and the time since the last export. See Salesforce's [export guide](https://trailhead.salesforce.com/content/learn/modules/lex_implementation_data_management/lex_implementation_data_export).
 - **Data Loader:** use **Export All** for each object, with **Write all CSVs with UTF-8 encoding** in its settings. This includes archived activities and deleted records. Exclude rows with `IsDeleted = true` from the import.
 
