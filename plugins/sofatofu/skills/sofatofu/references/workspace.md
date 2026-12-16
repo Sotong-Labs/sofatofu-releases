@@ -1,129 +1,145 @@
 # Workspace configuration
 
-## Read the settings
+## Read the schema
 
 ```text
 workspace get {}
 ```
 
-`workspace get` returns the workspace `name`, your `role`, the deal `currency`, and every stage and field in the `stages` and `fields` arrays. `currency` is `null` until set. The arrays are always complete, because this operation has no list limits.
+`workspace get` returns the workspace `id` and `name`, your `role`, the `system_fields` that every record has (`id`, `source_id`, `created_at`, `updated_at`), and the record types in `types`. Archived types, fields, options, and back links are left out. Send `{"include_archived":true}` to see them, marked with `archived: true`.
 
-Each stage item has `id`, `name`, `position`, `outcome` and `archived`. `position` is the index of the stage among all stages from 0, archived stages included, so the first stage has position 0. `outcome` is `open`, `won` or `lost`: a `won` or `lost` stage ends a deal. Each field item has `id`, `record_type`, `name`, `type`, `currency`, `options` and `archived`. Stages and fields also carry their creation and update times, and a `change_id` while that change is still in history. Each option has `id`, `name` and `archived`. The `options` array lists all options in their configured order, including archived options.
+Each type has:
 
-## Change one setting
+- `key`, the stable key that record operations use, and `name` and `plural`, which members see.
+- `icon`, a [Lucide](https://lucide.dev/icons) icon name or `null`, and `title`, the key of the text field that names a record.
+- `fields`, in the order members see. Each field has `key`, `name`, `type`, and the settings of its type, such as `many`, `to`, `back`, `min`, `currency`, and `options`. Each option has `id`, `name`, and `icon` when it has one. A status option also has its `outcome`.
+- `required`, the lists of field keys that a record must fill. A record needs a value in every field of at least one list. `[]` means that no field needs a value.
+- `unique` and `duplicates`, the [rules](records.md#unique-and-duplicate-rules) of the type.
+- `back_links`, the incoming links for which the source field defines a `back`: the back link's `key` and `name`, and the type and field that hold the link in `from` and `field`. The `name` is the field's `back.name`, or the `plural` of the type in `from` when `back` has no `name`. For counts and linked IDs, see [Read records by ID](records.md#read-records-by-id).
 
-Pass the `read_id` from `workspace get` to `workspace configure`. Each call takes exactly one of `currency`, `name`, `stage` or `field`, along with `reason` and `read_id`.
+## Change the schema
 
-Each example below is a separate write with its own `read_id`.
+Only owners and admins can change the schema. Pass the `read_id` from `workspace get` to `workspace configure`, with a `reason`, and `name`, `types`, or both.
 
-Creating a stage or field returns its new ID in `ids`. An update returns `effect` and includes `change_id` only when a value changes. If no values change, it returns `{"effect":{"updated":0}}` and does not affect whether you can undo earlier changes.
+In `types`, identify each type and field by `key` and each existing option by `id`. Only what you send changes. A field or an option that you leave out stays as it is. One call can patch several types in one change. To change an archived part, read with `include_archived: true` first.
 
-When you report a change, say what changed.
+If the result is `{"effect":{"created":0,"updated":0}}`, the write does not affect whether you can undo earlier changes.
 
-## Set the deal currency
+The examples below show changes to the default setup. Check the current schema first: reuse the type and field keys and option IDs from `workspace get`. Each example is a separate write with its own `read_id`. To add a record type, see [Design record types](record-types.md).
 
-```text
-workspace configure {"currency":"EUR","reason":"Company reports deal values in euro","read_id":"<read_id>"}
-```
-
-Use an ISO 4217 code such as `EUR` or `USD`. Set the currency before you write any deal value.
-
-Once a currency is set, `workspace configure` can't replace it. You can reverse the change that set it, but only if no active deal has a value and the reversal passes the checks in [Resolve a rejected reversal](changes.md#resolve-a-rejected-reversal).
-
-## Rename the workspace
+Rename the workspace:
 
 ```text
 workspace configure {"name":"Acme Sales","reason":"Match the team's name","read_id":"<read_id>"}
 ```
 
-## Create or change a stage
+## Change a field
 
-Pass `stage` a JSON object. To create a stage, give it a `name` and leave out `id`. To update one, pass its `id` from `workspace get` along with the fields to change.
-
-Create a stage at position 1, between the first and the second stage:
+Set a currency code on a field that has none, such as the deal `value` field in the default setup:
 
 ```text
-workspace configure {"stage":{"name":"qualified","position":1},"reason":"Separate qualified leads from new enquiries","read_id":"<read_id>"}
+workspace configure {"types":[{"key":"deal","fields":[{"key":"value","currency":"EUR"}]}],"reason":"Company reports deal values in euro","read_id":"<read_id>"}
 ```
 
-Rename a stage:
+Add a select field with three options to companies:
 
 ```text
-workspace configure {"stage":{"id":"s2t6u0v4w8x1","name":"negotiation"},"reason":"Match the sales team's stage name","read_id":"<read_id>"}
+workspace configure {"types":[{"key":"company","fields":[{"key":"region","name":"Region","type":"select","options":[{"name":"EMEA"},{"name":"AMER"},{"name":"APAC"}]}]}],"reason":"Assign companies to sales regions","read_id":"<read_id>"}
 ```
 
-Move a stage to the start:
+Rename a field:
 
 ```text
-workspace configure {"stage":{"id":"s2t6u0v4w8x1","position":0},"reason":"Show new enquiries first","read_id":"<read_id>"}
+workspace configure {"types":[{"key":"deal","fields":[{"key":"value","name":"Amount"}]}],"reason":"Match the sales team's term","read_id":"<read_id>"}
 ```
 
-Mark a stage as won:
+Name the back link of a link field. Send `"back":{"name":null}` to remove the name, so the back link takes the plural of the linking type again:
 
 ```text
-workspace configure {"stage":{"id":"s2t6u0v4w8x1","outcome":"won"},"reason":"Deals in this stage are signed","read_id":"<read_id>"}
+workspace configure {"types":[{"key":"deal","fields":[{"key":"company","back":{"name":"Accounts"}}]}],"reason":"Match the sales team's term","read_id":"<read_id>"}
 ```
 
-Archive a stage:
+Archive a field the team no longer uses. This default-setup example archives a person's job title:
 
 ```text
-workspace configure {"stage":{"id":"s2t6u0v4w8x1","archived":true},"reason":"Stop using this sales stage","read_id":"<read_id>"}
+workspace configure {"types":[{"key":"person","fields":[{"key":"job_title","archived":true}]}],"reason":"The team no longer tracks job titles","read_id":"<read_id>"}
 ```
 
-What to know about stages:
+## Add or change a rollup
 
-- Names hold 1 to 255 characters and must be unique, archived names included. Comparison ignores case and extra whitespace.
-- A create or a move with `position` puts the stage at that index. The other stages keep their order, and only the named stage changes, so the change has one record. A position past the end puts the stage last, and a new stage with no position goes last. A move to the current position of the stage changes nothing.
-- The first active stage is the stage of a new deal that names no stage.
-- A deal is open when its stage's `outcome` is `open`. New workspaces start with four stages: `lead` and `in_progress` have outcome `open`, `won` has outcome `won`, and `lost` has outcome `lost`. If you omit `outcome` when creating a stage, it defaults to `open`. If you omit it when updating a stage, the current outcome stays unchanged. To list open deals, use `{"stage":{"in":[...]}}` with the names of stages whose outcome is `open`, or `{"stage":{"not_in":[...]}}` with the names of stages whose outcome is `won` or `lost`.
-- Deal operations use stage names, not stage IDs. Deal writes accept only active stages. Stage filters also accept archived stages.
-- Archived stages stay in `workspace get`. Set `archived` to `false` to make one active again.
-- Reversing a stage's creation archives the stage, and it keeps its name and its place in the order.
-- Reversing a move puts the stage back in its old place. If another stage now holds that place, the reversal fails with `reversal_conflict`. Move the stage again with a new change.
-
-## Create or change a custom field
-
-Pass `field` a JSON object. To create a field, leave out `id` and supply `record_type`, `name` and `type`. The types are `text`, `long_text`, `number`, `currency`, `date`, `year`, `checkbox`, `select` and `multi_select`. A `year` field holds an integer from 1 to 9999, such as `2026`. A `long_text` field holds text that keeps its line breaks, such as notes. A `select` field holds one option, and a `multi_select` field holds a list of options, such as tags. A `checkbox` field is always `true` or `false`. When you create one, every record of its type starts as `false`. This does not change the records' `updated_at` or add record changes to the ledger.
-
-Create a select field with three options:
+A [rollup](record-types.md#rollups) counts or measures the records that link to a record. Add one to companies that shows the time of their latest activity, through the activity `company` link of the default setup:
 
 ```text
-workspace configure {"field":{"record_type":"company","name":"Region","type":"select","options":[{"name":"EMEA"},{"name":"AMER"},{"name":"APAC"}]},"reason":"Assign companies to sales regions","read_id":"<read_id>"}
+workspace configure {"types":[{"key":"company","fields":[{"key":"last_activity","name":"Last activity","type":"rollup","link":"activity.company","aggregate":"max","field":"occurred_at"}]}],"reason":"Show when the team last worked with each company","read_id":"<read_id>"}
 ```
 
-A currency field needs its own ISO 4217 currency code:
+To change a rollup, send its `key` and the settings that change. A sent `filter` replaces the stored filter, and `null` removes a setting. Each line is a separate change: use only meetings, then remove the filter.
 
 ```text
-workspace configure {"field":{"record_type":"deal","name":"Budget","type":"currency","currency":"USD"},"reason":"Record budgets quoted in US dollars","read_id":"<read_id>"}
+workspace configure {"types":[{"key":"company","fields":[{"key":"last_activity","name":"Last meeting","filter":{"kind":"Meeting"}}]}],"reason":"Show when the team last met each company","read_id":"<read_id>"}
+workspace configure {"types":[{"key":"company","fields":[{"key":"last_activity","name":"Last activity","filter":null}]}],"reason":"Show the latest activity of any kind","read_id":"<read_id>"}
 ```
 
-To update a field, pass its `id` and one or more of `name`, `options` and `archived`. For example, add an option to a select field:
+## Change options and stages
+
+To add a step to a pipeline, add an option to its status field. This default-setup example puts a deal stage at position 1, between the first and second stages:
 
 ```text
-workspace configure {"field":{"id":"f9g3h7j1k5l8","options":[{"name":"LATAM"}]},"reason":"Assign Latin America its own sales region","read_id":"<read_id>"}
+workspace configure {"types":[{"key":"deal","fields":[{"key":"stage","options":[{"name":"Qualified","position":1}]}]}],"reason":"Separate qualified leads from new enquiries","read_id":"<read_id>"}
 ```
 
-Move an option to the start:
+To track a second process with its own steps on the same type, add a second status field. This default-setup example adds retainers beside the deal stages. Each status field gets the `required` rules of its process, and the open-deal rollups count the deals that are open in either field:
 
 ```text
-workspace configure {"field":{"id":"f9g3h7j1k5l8","options":[{"id":"o4p8q2r6s0t3","position":0}]},"reason":"Show the largest region first","read_id":"<read_id>"}
+workspace configure {"types":[{"key":"deal","required":[["name","stage","company"],["name","stage","people"],["name","retainer_stage","company"],["name","retainer_stage","people"]],"fields":[{"key":"retainer_stage","name":"Retainer stage","type":"status","options":[{"name":"Contract sent"},{"name":"Active"},{"name":"Ended","outcome":"done"}]}]},{"key":"company","fields":[{"key":"open_deals","filter":{"or":[{"stage":{"outcome":"open"}},{"retainer_stage":{"outcome":"open"}}]}},{"key":"pipeline","filter":{"or":[{"stage":{"outcome":"open"}},{"retainer_stage":{"outcome":"open"}}]}}]},{"key":"person","fields":[{"key":"open_deals","filter":{"or":[{"stage":{"outcome":"open"}},{"retainer_stage":{"outcome":"open"}}]}}]}],"reason":"Track retainers beside project deals","read_id":"<read_id>"}
 ```
 
-Archive an option:
+After this change, `stage` is not in every rule, so a new deal gets a stage only when the write sends one.
+
+Rename an option, move it to the start, or change its outcome, with its `id` from `workspace get`:
 
 ```text
-workspace configure {"field":{"id":"f9g3h7j1k5l8","options":[{"id":"o4p8q2r6s0t3","archived":true}]},"reason":"Stop assigning companies to this region","read_id":"<read_id>"}
+workspace configure {"types":[{"key":"deal","fields":[{"key":"stage","options":[{"id":"s2t6u0v4w8x1","name":"Negotiation","position":0}]}]}],"reason":"Match the sales team's stage name","read_id":"<read_id>"}
+workspace configure {"types":[{"key":"deal","fields":[{"key":"stage","options":[{"id":"s2t6u0v4w8x1","outcome":"done"}]}]}],"reason":"Deals in this stage are signed","read_id":"<read_id>"}
 ```
 
-What to know about fields:
+Archive an option on the custom `region` field from the field example:
 
-- Field and option names hold 1 to 255 characters. Field names must be unique within a record type, archived names included. Comparison ignores case and extra whitespace.
-- `record_type`, `type` and `currency` can't change. If one is wrong, archive the field and create a new one with a different name.
-- Only a currency field accepts `currency`, and only a `select` or `multi_select` field accepts `options`.
-- To add an option, send `name` without `id`. To change an option, send its `id` with one or more of `name`, `position` and `archived`. Options you leave out keep their names and `archived` values, but their indexes can change when you add or move another option. Option names must be unique within the field, including archived options.
-- Use `position` to insert or move an option to an index in `options`. Indexes start at 0 and include archived options. Other options keep their relative order. A position past the end puts the option last. A new option without `position` also goes last. Setting only `position` to the option's current index changes nothing. Sofatofu applies option entries in the order you send them.
-- You can't delete options. To stop using one, set its `archived` to `true`, also while records hold it. To use it again, set `archived` to `false`. A field keeps at least one active option, so to stop using all of them, archive the field.
-- Reversing a field update restores the earlier option names, `archived` values and order. It archives any options the update added and places them at the end of the list. While records hold an option that the reversal would archive, it fails with `linked` and the count of those records. Undo the later changes that set the option, or change the option on those records, then retry. If another option now holds a name that the reversal would give back, it fails with `reversal_conflict`. Rename that option, then retry.
-- Records keep the archived options that they hold, and record reads show their names. A record write can't add an archived option to a record. Filters accept archived options.
-- To stop using a field, set `archived` to `true`. Archived fields stay in `workspace get`, but record writes and filters reject them, and record reads leave out their values. The stored values are kept, so they come back if you set `archived` to `false`.
-- Reversing a field's creation archives the field, and the field keeps its name. While records hold values in the field, the reversal fails with `linked` and the count of those records. The same applies to reversing a change that made the field active. Undo the later changes that wrote the values or clear the values, then retry. For a checkbox, only checked records count: uncheck the field on them, or undo the changes that checked it, then retry. To stop using the field and keep its values, archive it instead.
+```text
+workspace configure {"types":[{"key":"company","fields":[{"key":"region","options":[{"id":"o4p8q2r6s0t3","archived":true}]}]}],"reason":"Stop assigning companies to this region","read_id":"<read_id>"}
+```
+
+## Change a record type
+
+Each line is a separate change: rename a type, replace its duplicate rules, or require a company on every deal.
+
+```text
+workspace configure {"types":[{"key":"deal","name":"Opportunity","plural":"Opportunities"}],"reason":"Match the team's term","read_id":"<read_id>"}
+workspace configure {"types":[{"key":"person","duplicates":[["name","company"],["phone"]]}],"reason":"Also flag people who share a phone number","read_id":"<read_id>"}
+workspace configure {"types":[{"key":"deal","required":[["name","stage","company"]]}],"reason":"Track each deal against a company","read_id":"<read_id>"}
+```
+
+A rename keeps the field names of other types. Rename the link fields that use the old name in the same change, such as `activity.deal` ("Deal"), and any back link name or rollup name that the workspace set with the old name. A back link with no `name` takes the new plural.
+
+`required`, `unique`, and `duplicates` replace the stored rules. Send `[]` to remove all rules of one kind.
+
+To archive Deal in the default setup, archive or change `company.open_deals`, `company.pipeline`, and `person.open_deals` in the same request. Check `workspace get` with `include_archived: true` for other active rollups that depend on Deal, including those on archived types. This example archives the three default rollups:
+
+```text
+workspace configure {"types":[{"key":"deal","archived":true},{"key":"company","fields":[{"key":"open_deals","archived":true},{"key":"pipeline","archived":true}]},{"key":"person","fields":[{"key":"open_deals","archived":true}]}],"reason":"The team no longer tracks deals or their totals","read_id":"<read_id>"}
+```
+
+## What to know
+
+- **Keys.** A key holds 1 to 63 characters from `a` to `z`, `0` to `9`, and `_`, and starts with a letter. Keys never change. A type can't have the key `type`, `field`, `option`, `workspace`, `member`, `invitation` or `any`, and a field or back link can't have the key `id`, `source_id`, `created_at`, `updated_at`, `change_id`, `and`, `or`, `linked` or `back_links`.
+- **Names.** Names hold 1 to 255 characters. Field names are unique within a type, option names within a field, and type names and plurals within the workspace, archived ones included. Comparison ignores case and extra whitespace.
+- **Fixed settings.** A field's `type` and a link's `to` can't change. A link's `back.key` and a currency field's `currency` can be set once while they are empty. To change one, archive the field and add a new one with another key.
+- **Many values.** A field can change to `many: true` at any time. It can change back only while no record holds more than one value in it.
+- **Required rules.** A required rule can name active, writable fields of the record type. It cannot name a rollup or a system field. A change that adds or tightens `required` fails while records meet none of the new rules, and the error says how to fill them. A new or restored checkbox fills every record with `false`, and a new or restored status field that every rule names fills every record with its first active `open` option, so a rule in the same change can name it. To archive a field that a rule names, remove it from the rule in the same change.
+- **Rollups.** A change that archives a type, a link, or a field that an active rollup reads fails. Archive the rollup or change it in the same change, and the error names the rollup and the settings that fit. This applies to the rollups of archived types too. An undo with the same effect fails until you archive or change the rollup first.
+- **Outcomes.** A status option has the outcome `open`, `done`, or `dropped`. A new option with no `outcome` is `open`, and an update with no `outcome` keeps it. A status field keeps at least one active `open` option. When every required rule names the field, a new record that names no option gets the first active `open` option. Otherwise the field starts empty, and a write can clear it.
+- **Options.** Send `name` without `id` to add an option, and `id` with `name`, `icon`, `outcome`, `position`, or `archived` to change one. A field keeps at least one active option, so to stop using all of them, archive the field.
+- **Positions.** `position` puts a field or an option at an index among all of them from 0, archived ones included. The others keep their order. A position past the end puts it last, and a new entry with no position goes last. Entries apply in the order you send them.
+- **Archive.** Types, fields, and options are archived, never deleted. Set `archived` to `true` to stop using a part, and to `false` to restore it. Records keep the values they hold, and reads show them: an archived option by name, a record of an archived type in full. Writes can't add an archived option, set an archived field, or write a record of an archived type. Record reads leave out archived fields. You can't archive a type's title field until the type has another title.
+- **Unique rules.** Resolve existing records with equal values before adding the rule. The error identifies some of the matches.
+- **Undo.** [Reversing](changes.md#reverse-a-change) the creation of a type, field, or option archives it. Reversing an update restores the earlier values and position.

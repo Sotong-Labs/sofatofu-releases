@@ -1,29 +1,25 @@
 # Use the CLI
 
-This page explains how to call Sofatofu operations through the `sofatofu` CLI. To sign in, update or uninstall, see [Setup and sign-in](setup.md).
-
 ## Command form
 
-The input keys of an operation become arguments:
-
-- **`id` and `ids`** go after the verb, separated by spaces. They are not flags.
+- **`id` and `ids`** go after the verb, separated by spaces.
 - **Every other key** is a flag with the key name in kebab case: `read_id` is `--read-id` and `record_ids` is `--record-ids`.
 - **Text and numbers** follow the flag, such as `--type company` or `--limit 200`. Quote text that contains spaces.
 - **`true`** is the flag alone, such as `--force`. Leave a flag out for `false`.
 - **A list of IDs**, such as `record_ids`, repeats the flag once for each item.
-- **Objects and lists of objects**, such as `filter` and `records`, use JSON. Enclose inline JSON in single quotes, use `@<path>` to read a file, or use `@-` to read from stdin. If the JSON contains a single quote, or if you use PowerShell, use a file or stdin instead. Files are useful for data from scripts, such as import batches.
+- **Objects and lists of objects**, such as `filter` and `records`, use JSON. Enclose inline JSON in single quotes, use `@<path>` to read a file, or use `@-` to read from stdin. If the JSON contains a single quote, or if you use PowerShell, use a file or stdin instead.
 - Pass `read_id` as `--read-id="<read_id>"`. Use the equals sign so an ID that starts with `-` isn't parsed as a flag.
 
 For example, this call:
 
 ```text
-record update {"type":"deal","records":[{"id":"k7m2p9qx4dz1","stage":"won"},{"id":"b3n8r2wq7yt5","stage":"lost"}],"reason":"The sales review confirmed these deal outcomes","read_id":"<read_id>"}
+record update {"type":"deal","records":[{"id":"k7m2p9qx4dz1","stage":"Won"},{"id":"b3n8r2wq7yt5","stage":"Lost"}],"reason":"The sales review confirmed these deal outcomes","read_id":"<read_id>"}
 ```
 
 is this command:
 
 ```bash
-sofatofu record update --type deal --records '[{"id":"k7m2p9qx4dz1","stage":"won"},{"id":"b3n8r2wq7yt5","stage":"lost"}]' --reason "The sales review confirmed these deal outcomes" --read-id="<read_id>"
+sofatofu record update --type deal --records '[{"id":"k7m2p9qx4dz1","stage":"Won"},{"id":"b3n8r2wq7yt5","stage":"Lost"}]' --reason "The sales review confirmed these deal outcomes" --read-id="<read_id>"
 ```
 
 These commands show a repeated flag and a value read from a file:
@@ -48,7 +44,7 @@ A command that succeeds prints its JSON result on stdout and exits with code 0. 
 | 4         | No answer or server failure: `connection_failed`, `internal`, `server_busy`, `unexpected_response`, `login_unavailable`, `account_unavailable`, `update_unavailable` |
 | 1         | Every other error                                                                                                                                                    |
 
-For `not_signed_in`, sign in as [Setup and sign-in](setup.md) describes.
+For sign-in, updates or uninstall, follow [Setup and sign-in](setup.md).
 
 ## Warnings and notices
 

@@ -15,11 +15,7 @@ invitation list {"limit":100}
 
 `member list` returns active members, and `invitation list` returns pending invitations. Set `email` in `invitation list` to see only the pending invitations for one address. The match ignores case and surrounding spaces.
 
-`member list` orders members by when they joined the workspace, oldest first. `invitation list` orders invitations by when they were created, oldest first. To read the next page, repeat the same list with `cursor` set to `next.cursor`.
-
-Each member has an `id`, `name`, `email` and `role`. The `id` is their user ID. Use it as the `owner` when creating or updating a deal, or as the `author` filter in `change list`.
-
-An invitation item has `id`, `email`, `role`, `expires_at` and `invitation_link`.
+Both lists return the oldest entries first, by join date or invitation creation date. Use a member's `id` (their user ID) for a `member` field or the `author` filter of `change list`. Use `expires_at` and `invitation_link` to check or share a pending invitation.
 
 ## Invite someone
 
@@ -29,25 +25,21 @@ First read the pending invitations for the email you plan to invite:
 invitation list {"email":"colleague@example.com"}
 ```
 
-If a pending invitation turns up, don't invite again. An empty result doesn't prove the person isn't a member.
-
-If `total` is 0, no pending invitation uses that email, so invite with that read's `read_id`:
+An empty invitation list does not rule out an existing membership. Invite only if `total` is 0, using that read's `read_id`:
 
 ```text
 member invite {"email":"colleague@example.com","reason":"Give the new sales colleague workspace access","read_id":"<read_id>"}
 ```
 
-The invite adds the person with the `member` role. The result has the invitation's ID in `ids`, plus `delivery` details.
-
-Check `delivery.sent`. If email delivery failed, the invitation still exists. Include `delivery.link` in your task result and say that the invitation exists but the email didn't send. See [Talking to the user](../SKILL.md#talking-to-the-user). Don't create another invitation, and don't wait for a reply.
+The invitation grants the `member` role on acceptance. Check `delivery.sent`. If email delivery failed, report that the invitation exists and give the user `delivery.link`. Do not invite again.
 
 An invitation can be accepted for 48 hours. The invited person has to sign in with the invited email address and accept it in the browser. Once it expires, you can invite the person again.
 
-Your part of the task is done once you've created the invitation and reported delivery. Wait for acceptance only if the task needs it.
+Report delivery without waiting for acceptance unless the task requires it.
 
 ## Change a member's role
 
-Use the `id` and `read_id` from a `member list` page that contains the member:
+For a role change or removal, use the `id` and `read_id` from the `member list` page that contains the member:
 
 ```text
 member update {"id":"9Xq4tLm2Rv7Kp1Nz8Bw3Hc6Jd0Fy5Gsa","role":"owner","reason":"Share workspace ownership with the sales lead","read_id":"<read_id>"}
@@ -56,8 +48,6 @@ member update {"id":"9Xq4tLm2Rv7Kp1Nz8Bw3Hc6Jd0Fy5Gsa","role":"owner","reason":"
 To transfer ownership, make another member an owner, then change your own role to `admin` or `member`.
 
 ## Remove a member
-
-Use the `id` and `read_id` from a `member list` page that contains the member:
 
 ```text
 member remove {"id":"9Xq4tLm2Rv7Kp1Nz8Bw3Hc6Jd0Fy5Gsa","reason":"Member left the company","read_id":"<read_id>"}
