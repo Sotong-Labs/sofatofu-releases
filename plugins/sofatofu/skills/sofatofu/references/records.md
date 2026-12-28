@@ -141,6 +141,6 @@ Send each value in the form of its field type. `workspace get` gives the type an
 ## Edge cases and formatting details
 
 - **Text.** Text keeps its case. Sofatofu trims leading and trailing whitespace. A `long_text` value keeps its line breaks, tabs and indentation, and each `\r\n` or `\r` line ending becomes `\n`. Other text replaces each run of whitespace, including tabs and newlines, with one space. Emoji are fine.
-- **Hidden characters.** Sofatofu removes soft hyphens (U+00AD) from text, emails, and domains in writes and filters. Text that contains only soft hyphens returns `invalid_input` because it is empty. Disallowed hidden or direction-control characters, such as U+200B or U+202E, return `invalid_input`. So does NUL (U+0000) or half of a character pair anywhere in a request.
+- **Hidden characters.** Sofatofu removes soft hyphens (U+00AD) from text, reasons, emails, and domains in writes and filters. Text that contains only soft hyphens returns `invalid_input` because it is empty. Disallowed hidden or direction-control characters, such as U+200B or U+202E, return `invalid_input`. So does NUL (U+0000) or half of a character pair anywhere in a request.
 - **Email case.** Reads return an email in lowercase.
 - **Leading `www.`.** Reads return a domain with its leading `www.`. Sofatofu ignores one leading `www.` only to compare domains, and only when two or more labels remain, so `www.com` matches only `www.com`.

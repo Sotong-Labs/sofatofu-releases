@@ -1,11 +1,11 @@
 {
   "name": "sofatofu",
-  "version": "0.13.1",
+  "version": "0.14.0",
   "displayName": "Sofatofu",
   "description": "Let your agent keep your CRM up to date. Ask it to find contacts, log calls, and update deals in Sofatofu. See what changed and why, and undo most changes.",
   "author": {
     "name": "Sam Kah Man",
-    "email": "help@sofatofu.com"
+    "email": "hello@sofatofu.com"
   },
   "homepage": "https://sofatofu.com",
   "repository": "https://github.com/Sotong-Labs/sofatofu-releases",

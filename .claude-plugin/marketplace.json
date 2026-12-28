@@ -1,6 +1,6 @@
 {
   "name": "sofatofu",
-  "owner": { "name": "Sam Kah Man", "email": "help@sofatofu.com" },
+  "owner": { "name": "Sam Kah Man", "email": "hello@sofatofu.com" },
   "description": "Find contacts, log calls, and update deals in Sofatofu from Claude Code or Codex.",
   "plugins": [
     {
