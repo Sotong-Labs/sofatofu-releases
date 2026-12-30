@@ -119,7 +119,7 @@ Reuse the ID if a match is the same event. Do not treat a different subject or n
 - **Unique rules.** No two records of a type can hold equal values in every field of one unique rule. `source_id` is always unique within a type. A write that breaks a rule fails with `duplicate`, and `force` never skips it.
 - **Duplicate rules.** A record that holds equal values in every field of one duplicate rule with another record is a possible duplicate. A create, or an update that changes the values of a rule, gets `possible_duplicate` unless `force` is `true`. When the records differ, retry with `force` and say why in `reason`.
 
-Text compares without case, extra spaces, and punctuation, and a domain compares without one leading `www.`. A change of only case, spaces, or punctuation does not count as a change of the rule's values.
+For text, unique and duplicate rules ignore case, extra spaces, and punctuation. For a domain, they ignore one leading `www.`. For a `url`, they ignore case and one trailing `/`, and other punctuation counts. A change of only what a rule ignores does not count as a change of the rule's values.
 
 ## Values
 
@@ -131,6 +131,7 @@ Send each value in the form of its field type. `workspace get` gives the type an
 - **Checkbox.** `true` or `false`.
 - **Select and status.** An active option name, in any case. A write can't add an archived option to a record, but a record keeps the archived option that it holds.
 - **Domain and email.** A `domain` is a bare name such as `acme.example.com`, with no `https://`, port, path, query, fragment, or trailing dot. An `email` is a plain address such as `ann@example.com`.
+- **Web address.** Send a full `http://` or `https://` address of up to 2048 characters with no spaces, such as `https://www.linkedin.com/in/ann`. A write refuses an address with no scheme, such as `acme.example.com/pricing`, and any other scheme, such as `mailto:`.
 - **Phone.** Any format, such as `+1 (555) 010-2030 ext. 4`. Only the text rules change the value.
 - **Link.** A record ID of the type in the field's `to`, or of any type when `to` is `any`.
 - **Member.** The user ID of a member from `member list`. The field keeps the user's ID after the member leaves the workspace.
@@ -143,4 +144,5 @@ Send each value in the form of its field type. `workspace get` gives the type an
 - **Text.** Text keeps its case. Sofatofu trims leading and trailing whitespace. A `long_text` value keeps its line breaks, tabs and indentation, and each `\r\n` or `\r` line ending becomes `\n`. Other text replaces each run of whitespace, including tabs and newlines, with one space. Emoji are fine.
 - **Hidden characters.** Sofatofu removes soft hyphens (U+00AD) from text, reasons, emails, and domains in writes and filters. Text that contains only soft hyphens returns `invalid_input` because it is empty. Disallowed hidden or direction-control characters, such as U+200B or U+202E, return `invalid_input`. So does NUL (U+0000) or half of a character pair anywhere in a request.
 - **Email case.** Reads return an email in lowercase.
+- **Web address form.** Sofatofu trims a `url` and stores the address as sent, with its case and its trailing `/`. It refuses whitespace or a soft hyphen inside the address.
 - **Leading `www.`.** Reads return a domain with its leading `www.`. Sofatofu ignores one leading `www.` only to compare domains, and only when two or more labels remain, so `www.com` matches only `www.com`.

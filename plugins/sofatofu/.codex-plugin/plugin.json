@@ -1,6 +1,6 @@
 {
   "name": "sofatofu",
-  "version": "0.14.0",
+  "version": "0.15.0",
   "description": "Let your agent keep your CRM up to date. Ask it to find contacts, log calls, and update deals in Sofatofu. See what changed and why, and undo most changes.",
   "author": {
     "name": "Sam Kah Man",
@@ -91,7 +91,7 @@
         }
       },
       "publication": {
-        "release_notes": "### 🔗 Link to a new record\n\nIf a company isn't listed, type its name in the link field and choose to create it. Sofatofu asks for any required details before linking the new company. This works for fields that link to a single record type.\n\n### 🗂️ Records and the Ledger\n\n- Pick a date from a calendar and enter the time in your time zone.\n- When a change affects one field, the record panel shows its old and new values.\n- Find changes by reason: ask your agent or run `sofatofu change list --reason \"pricing\"`.\n- Tables, record pages, the Ledger, and searches by linked record are faster.\n\n### 🔌 Agent connections\n\n- Tables and boards show your records, and the Ledger shows your change history, even before your agent makes its first change. You can dismiss the \"Connect your agent\" message above each view.\n- The setup steps, that message, and **Account > Connections** offer **Add to ChatGPT** and **Add to Claude** buttons, an MCP URL to copy, and a link for other agents.\n- ChatGPT apps you create in the OpenAI plugin dashboard can now connect to Sofatofu.\n\n### 📄 Terms and privacy\n\nThe [Privacy Policy](https://sofatofu.com/privacy) and [Terms](https://sofatofu.com/terms) take effect on 22 December 2026. CARMELA ENTERPRISE operates Sofatofu under Malaysian law. Contact us at hello@sofatofu.com.\n\n### ⚠️ Before you upgrade\n\n- Run `sofatofu update`. If you use the skill without the CLI, update the skill.\n- Old setup prompts no longer work. Copy a new one from the portal or the [connection guide](https://sofatofu.com/docs/connect).\n- Change reasons with hidden or control characters return `invalid_input`. Repeated spaces and line breaks become one space.\n- A save can return several required-field errors. Read each `missing` list instead of matching the message.\n- Requests stop after 30 seconds without saving changes. If you get `operation_timed_out` instead of `internal` or `apply_failed`, narrow the request."
+        "release_notes": "### 🌐 Web address fields\n\nAsk your agent to add a `url` field to a record type for a full web address, such as a LinkedIn profile. The portal opens the address in a new tab. An address must start with `http://` or `https://`. Use a `domain` field for a bare name, such as `acme.example.com`.\n\n### ⚠️ Before you upgrade\n\nRun `sofatofu update`, so that your agent knows the `url` field. If you use the skill without the CLI, update the skill."
       }
     }
   }

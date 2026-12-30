@@ -60,21 +60,22 @@ Use `is_set` to test whether a field has a value. On a list field, `true` means 
 
 ## Operators of each field type
 
-| Field type                                                | Operators                              | Value                                     |
-| --------------------------------------------------------- | -------------------------------------- | ----------------------------------------- |
-| `text`, `email`, `domain`, `phone`, and `id`, `source_id` | `equals`, `in`, `not_in`, `contains`   | Text, or a valid email or domain          |
-| `long_text`                                               | `equals`, `in`, `not_in`               | Text                                      |
-| `number`, `currency`, `year`                              | `equals`, `in`, `not_in`, `gte`, `lte` | Number, or an integer from 1 to 9999      |
-| `date`                                                    | `equals`, `in`, `not_in`, `gte`, `lte` | Date, such as `2026-10-31`                |
-| `timestamp`, and `created_at`, `updated_at`               | `equals`, `in`, `not_in`, `gte`, `lte` | Date-time with `Z` or an offset           |
-| `checkbox`                                                | `equals`, `in`, `not_in`               | `true` or `false`                         |
-| `select`                                                  | `equals`, `in`, `not_in`               | Option name                               |
-| `status`                                                  | `equals`, `in`, `not_in`, `outcome`    | Option name, or `open`, `done`, `dropped` |
-| `link`                                                    | `equals`, `in`, `not_in`               | Record ID                                 |
-| `member`                                                  | `equals`, `in`, `not_in`               | User ID                                   |
+| Field type                                                       | Operators                              | Value                                          |
+| ---------------------------------------------------------------- | -------------------------------------- | ---------------------------------------------- |
+| `text`, `email`, `domain`, `url`, `phone`, and `id`, `source_id` | `equals`, `in`, `not_in`, `contains`   | Text, or a valid email, domain, or web address |
+| `long_text`                                                      | `equals`, `in`, `not_in`               | Text                                           |
+| `number`, `currency`, `year`                                     | `equals`, `in`, `not_in`, `gte`, `lte` | Number, or an integer from 1 to 9999           |
+| `date`                                                           | `equals`, `in`, `not_in`, `gte`, `lte` | Date, such as `2026-10-31`                     |
+| `timestamp`, and `created_at`, `updated_at`                      | `equals`, `in`, `not_in`, `gte`, `lte` | Date-time with `Z` or an offset                |
+| `checkbox`                                                       | `equals`, `in`, `not_in`               | `true` or `false`                              |
+| `select`                                                         | `equals`, `in`, `not_in`               | Option name                                    |
+| `status`                                                         | `equals`, `in`, `not_in`, `outcome`    | Option name, or `open`, `done`, `dropped`      |
+| `link`                                                           | `equals`, `in`, `not_in`               | Record ID                                      |
+| `member`                                                         | `equals`, `in`, `not_in`               | User ID                                        |
 
 - **Text.** Matching ignores case and extra whitespace for `text` and `long_text`. It also ignores punctuation for `text`. `contains` follows the same rules and finds any part of the text. A `contains` text with only punctuation fails. Search does not rank records by how closely they match.
 - **Domains and emails.** `equals` needs a valid domain or address, in the formats of [record writes](records.md#values). `contains` takes any part, such as `@acme` or `.de`, and ignores full-width forms. A domain compares without one leading `www.`, so `acme.example.com` also finds `www.acme.example.com`, and `www` alone does not find `www.acme.org`.
+- **Web addresses.** Use a full `http://` or `https://` address for `equals`, `in`, and `not_in`. For `contains`, use any part of an address, such as `linkedin.com/in/`. A `url` compares without case and without one trailing `/`, so `https://acme.example.com/About/` finds `https://acme.example.com/about`. `http://` and `https://` addresses are different.
 - **Phones.** A phone compares as text, with no change to its digits. `{"phone":{"contains":"010-2030"}}` finds `+1 (555) 010-2030`, and `0102030` does not.
 - **IDs.** Matching is exact and case-sensitive for `id`, `source_id`, link IDs, and member IDs.
 - **Options.** Filters take option names in any case, archived options included.

@@ -52,25 +52,27 @@ The Sofatofu columns below show example mappings for the default setup and sugge
 
 ### Company
 
-| HubSpot value                                                                                                            | Sofatofu field       | Mapping                                |
-| ------------------------------------------------------------------------------------------------------------------------ | -------------------- | -------------------------------------- |
-| `name`                                                                                                                   | `name`               |                                        |
-| `domain`                                                                                                                 | `domain`             |                                        |
-| `hs_additional_domains`, `website`                                                                                       | Custom fields        | Keep separate from the primary domain. |
-| `industry`, `numberofemployees`, `annualrevenue`, `phone`, `address`, `city`, `country`, `linkedin_company_page`, `type` | Custom fields        | Use the matching type.                 |
-| `lifecyclestage`, `hs_lead_status`                                                                                       | Custom select fields | Use the property's option labels.      |
+| HubSpot value                                                                                   | Sofatofu field       | Mapping                                                                            |
+| ----------------------------------------------------------------------------------------------- | -------------------- | ---------------------------------------------------------------------------------- |
+| `name`                                                                                          | `name`               |                                                                                    |
+| `domain`                                                                                        | `domain`             |                                                                                    |
+| `hs_additional_domains`, `website`                                                              | Custom fields        | Keep separate from the primary domain.                                             |
+| `industry`, `numberofemployees`, `annualrevenue`, `phone`, `address`, `city`, `country`, `type` | Custom fields        | Use the matching type.                                                             |
+| `linkedin_company_page`                                                                         | Custom `url` field   | If a value has no scheme, do not guess one. List the rows in the import questions. |
+| `lifecyclestage`, `hs_lead_status`                                                              | Custom select fields | Use the property's option labels.                                                  |
 
 ### Person
 
-| HubSpot value                                      | Sofatofu field                          | Mapping                                                                            |
-| -------------------------------------------------- | --------------------------------------- | ---------------------------------------------------------------------------------- |
-| `firstname`, `lastname`                            | `name`                                  | Join the non-empty parts. List contacts with neither part in the import questions. |
-| `email`                                            | `email`                                 |                                                                                    |
-| `phone`, `mobilephone`                             | `phone`                                 | Use `phone`, or `mobilephone` when `phone` is empty.                               |
-| `jobtitle`                                         | `job_title`                             |                                                                                    |
-| `lifecyclestage`, `hs_lead_status`                 | Custom select fields                    | Use the property's option labels.                                                  |
-| `hs_linkedin_url`, `city`, `country`, `hs_persona` | Custom fields                           |                                                                                    |
-| `hs_buying_role`                                   | Custom `select` field with `many: true` |                                                                                    |
+| HubSpot value                      | Sofatofu field                          | Mapping                                                                            |
+| ---------------------------------- | --------------------------------------- | ---------------------------------------------------------------------------------- |
+| `firstname`, `lastname`            | `name`                                  | Join the non-empty parts. List contacts with neither part in the import questions. |
+| `email`                            | `email`                                 |                                                                                    |
+| `phone`, `mobilephone`             | `phone`                                 | Use `phone`, or `mobilephone` when `phone` is empty.                               |
+| `jobtitle`                         | `job_title`                             |                                                                                    |
+| `lifecyclestage`, `hs_lead_status` | Custom select fields                    | Use the property's option labels.                                                  |
+| `hs_linkedin_url`                  | Custom `url` field                      | If a value has no scheme, do not guess one. List the rows in the import questions. |
+| `city`, `country`, `hs_persona`    | Custom fields                           |                                                                                    |
+| `hs_buying_role`                   | Custom `select` field with `many: true` |                                                                                    |
 
 HubSpot's `leads` object is separate from `lifecyclestage` and `hs_lead_status`. Read each lead's primary associations and map `hs_pipeline_stage` through the pipeline in `hs_pipeline`. Keep the lead state on the linked person or company, not a second copy of that record. Resolve multiple leads for one record, or a lead with no usable association, under [Before you import](import-export.md#before-you-import).
 

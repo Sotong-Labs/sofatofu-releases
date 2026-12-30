@@ -38,7 +38,7 @@ A new type needs `key`, `name`, `plural`, `title`, and `fields`. One call can ad
 - **Field keys.** Make each key from the field name in lowercase English, with `_` between words, such as `sessions_left`. Check the [key restrictions](workspace.md#what-to-know) before choosing a permanent key.
 - **Title.** Set `title` to the `text` field that names a record, usually `name`. Links show the title of the linked record. Name the title in each `required` rule unless records often have no name.
 - **Required.** `required` lists rules, and each rule lists fields. A record needs a value in every field of at least one rule, such as `name` and `client` together in the Package example. Use separate rules for alternatives. Require only values the user will have when they create the record.
-- **Unique rules.** Add a rule for values that identify one real thing, such as an email, a domain, an invoice number, or a person and an event together. A rule applies only to records that have a value in each of its fields. Don't add `source_id`: it is always unique. Don't use a rule on names, because two different records can share a name.
+- **Unique rules.** Add a rule for values that identify one real thing, such as an email, a domain, an invoice number, or a person and an event together. A rule applies only to records that have a value in each of its fields. Don't add `source_id`: it is always unique. Don't use a rule on names, because two different records can share a name. Do not put a unique rule on a `url` field whose addresses can differ only by case, such as short links or video links. Use a duplicate rule.
 - **Duplicate rules.** Add a rule for values that suggest the same thing, such as a name, or a client and a start date. Use this instead of a unique rule when a match requires review.
 - **Icons.** Give each type an icon, and status options an icon when it helps. Use a [Lucide](https://lucide.dev/icons) name in kebab-case, such as `heart-pulse`.
 
@@ -57,12 +57,14 @@ Choose a field type for each value:
 | Several choices from a list, such as tags          | `select` with `many: true`           |
 | Process steps with open, done, or dropped outcomes | `status` with `options`              |
 | Email addresses, websites, phone numbers           | `email`, `domain`, `phone`           |
+| A full web address, such as a profile or a page    | `url`                                |
 | A record of another type                           | `link` with `to`, and `back`         |
 | A member of the workspace, such as an owner        | `member`                             |
 | A count or total of the records that link to it    | `rollup` with `link` and `aggregate` |
 
 - **Dates and times.** A `timestamp` needs a time and an offset, such as `2026-09-07T10:00:00Z`. For a day with an optional time, use a `date` field that the `required` rules name for the day and an optional `timestamp` field for the start. Filter and sort on the day. Use only a `timestamp` when every record has a time.
 - **Status or select.** Use `status` for process steps, such as deal stages. Give each final step the outcome `done` or `dropped`. The portal shows a board for a type with a status field, and searches find open records with `{"<key>":{"outcome":"open"}}`. Use `select` for a choice that is not a step.
+- **Websites and web addresses.** Use `domain` for a bare domain name, such as `acme.example.com`. Use `url` for a full web address, such as `https://www.linkedin.com/in/ann`.
 - **Links.** A link field holds the IDs of records of the type in `to`, or of any type with `"to": "any"`. Set `many: true` when a record can link to several records, such as the attendees of a workshop. Give a link a `back` with a key, so members see the linked records on the other side, such as a client's packages. The back link takes the plural of the linking type as its name. Set `back.name` only when it needs another name.
 - **Rollups.** A `rollup` field counts or measures the records that link to a record, such as the open deals of a company and their total value. See [Rollups](#rollups).
 - **Many values.** `select`, `link`, `email`, `domain`, and `phone` accept `many: true`. A field with many values does not sort and has no sums or averages.
